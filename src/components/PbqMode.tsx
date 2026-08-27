@@ -1,25 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PBQS } from '../pbqData';
-import { PortDrill } from './PortDrill';
-import { CidrSizingDrill } from './CidrSizingDrill';
-import { SubnettingGuide } from './SubnettingGuide';
-import { SubnetDesignDrill } from './SubnetDesignDrill';
 import { TopologyPlacementDrill, DmzPlacementDrill } from './TopologyPlacementDrill';
-import { VlanAssignDrill } from './VlanAssignDrill';
-import { TshootConsoleDrill } from './TshootConsoleDrill';
 import { FirewallAclDrill } from './FirewallAclDrill';
-import { WirelessChannelDrill } from './WirelessChannelDrill';
-import { ExamConsoleDrill } from './ExamConsoleDrill';
 import { FirewallRuleBuilderDrill } from './FirewallRuleBuilderDrill';
-import { WireOrderDrill } from './WireOrderDrill';
-import { SwitchVlanFaultDrill, SwitchPortFaultDrill } from './SwitchFaultDrill';
-import { MergeAddressingDrill } from './MergeAddressingDrill';
-import { WirelessApDrill } from './WirelessApDrill';
-import type { Pbq, MatchPbq, CategorizePbq, SubnetPbq, OrderPbq, RecallPbq, TeachbackPbq } from '../pbqData';
-import { DOMAINS, domainName, subnetFacts, sameIp, sameNum } from '../study';
+import type { Pbq, MatchPbq, CategorizePbq, OrderPbq, RecallPbq, TeachbackPbq } from '../pbqData';
+import { DOMAINS, domainName } from '../study';
 import type { DomainId } from '../study';
-import type { SubnetField } from '../study';
-import { conceptById } from '../concepts';
+import { topicById } from '../topics';
 import { generateSimilarPbq } from '../ai';
 
 interface Part {
@@ -39,35 +26,27 @@ interface Grade {
 const KIND_LABEL: Record<Pbq['kind'], string> = {
   match: 'Matching',
   categorize: 'Drag-sort',
-  subnet: 'Subnet calc',
   order: 'Sequencing',
   recall: 'Type recall',
   teachback: 'Teach-back',
 };
 
-// The interactive drills (their own components, opened by activeId), tagged with
-// the exam domain they belong to so they slot into the right dropdown. "Exam PBQ"
-// marks the full-screen simulations that mirror the real performance-based items.
-// PBQs are grouped by what you actually do in them rather than by domain,
-// because the interaction is what you practise. The domain still rides along
-// on each tile.
-type PbqType = 'sim' | 'place' | 'config' | 'tshoot' | 'subnet' | 'sort' | 'recall';
+// PBQs are grouped by what you actually DO in them, not by domain, because the
+// interaction is the thing you are practising. The domain rides along on the tile.
+type PbqType = 'sim' | 'place' | 'config' | 'sort' | 'recall';
 
 const TYPES: { id: PbqType; name: string; blurb: string; color: string }[] = [
-  { id: 'sim', name: 'Exam simulations', blurb: 'full replicas of the real performance-based interface', color: '#38bdf8' },
-  { id: 'place', name: 'Diagram placement', blurb: 'drop devices onto a network diagram', color: '#fb923c' },
-  { id: 'config', name: 'Configuration tasks', blurb: 'set switchports, channels and firewall rules', color: '#f472b6' },
-  { id: 'tshoot', name: 'Troubleshooting', blurb: 'read command output and name the fault', color: '#34d399' },
-  { id: 'subnet', name: 'Subnetting', blurb: 'carve networks, size them, check your math', color: '#a78bfa' },
-  { id: 'sort', name: 'Matching and sorting', blurb: 'pair them up, bucket them, put them in order', color: '#22d3ee' },
-  { id: 'recall', name: 'Written recall', blurb: 'type the answer from memory', color: '#facc15' },
+  { id: 'sim', name: 'Exam simulations', blurb: 'full replicas of the real performance-based interface', color: '#c7102e' },
+  { id: 'place', name: 'Diagram placement', blurb: 'put devices in the right security zone', color: '#f0883e' },
+  { id: 'config', name: 'Configuration tasks', blurb: 'write and judge firewall rules', color: '#d94f8a' },
+  { id: 'sort', name: 'Matching and sorting', blurb: 'name the attack, bucket the controls, order the response', color: '#e81f3f' },
+  { id: 'recall', name: 'Written recall', blurb: 'type the answer from memory, no options to recognize', color: '#a06cd5' },
 ];
 
 const PBQ_KIND_TYPE: Record<Pbq['kind'], PbqType> = {
   match: 'sort',
   categorize: 'sort',
   order: 'sort',
-  subnet: 'subnet',
   recall: 'recall',
   teachback: 'recall',
 };
@@ -82,24 +61,15 @@ interface DrillMeta {
   kind: string;
 }
 
+// Interactive drills that live in their own components rather than in pbqData.
+// These three came over from the Net+ lab because Security+ asks the same
+// questions: where does a public server go, and does this rule follow least
+// privilege.
 const DRILLS: DrillMeta[] = [
-  { id: 'topology-placement-drill', title: 'Topology Placement PBQ', domain: '1.0', type: 'place', blurb: 'place firewall, switch, WAP, servers on the diagram', accent: '#fb923c', kind: 'Exam PBQ' },
-  { id: 'port-drill', title: 'Port & Protocol Drill', domain: '1.0', type: 'sort', blurb: 'rounds of 5, miss one and it comes straight back, until all 16 stick', accent: '#3b82f6', kind: 'Drill' },
-  { id: 'cidr-sizing-drill', title: 'CIDR Sizing Drill', domain: '1.0', type: 'subnet', blurb: 'pick the best-fit subnet for a host count', accent: '#14b8a6', kind: 'Drill' },
-  { id: 'subnet-design-drill', title: 'Subnet Design PBQ', domain: '1.0', type: 'subnet', blurb: 'allocate office networks from a /24', accent: '#8b5cf6', kind: 'Exam PBQ' },
-  { id: 'subnetting-guide', title: 'Subnetting Shortcut Guide', domain: '1.0', type: 'subnet', blurb: '/25 to /30, network and broadcast', accent: '#facc15', kind: 'Guide' },
-  { id: 'vlan-assign-drill', title: 'VLAN Port Assignment PBQ', domain: '2.0', type: 'config', blurb: 'tag switchports: access, trunk, or unused', accent: '#22d3ee', kind: 'Exam PBQ' },
-  { id: 'wireless-channel-drill', title: 'Wireless Channel Plan PBQ', domain: '2.0', type: 'config', blurb: 'assign non-overlapping 2.4GHz channels', accent: '#a78bfa', kind: 'Exam PBQ' },
-  { id: 'firewall-acl-drill', title: 'Firewall ACL PBQ', domain: '4.0', type: 'config', blurb: 'permit or deny each rule under least privilege', accent: '#fb7185', kind: 'Exam PBQ' },
-  { id: 'dmz-placement-drill', title: 'Screened Subnet (DMZ) PBQ', domain: '4.0', type: 'place', blurb: 'public servers in the DMZ, sensitive data inside', accent: '#f87171', kind: 'Exam PBQ' },
-  { id: 'tshoot-console-drill', title: 'Troubleshooting Console PBQ', domain: '5.0', type: 'tshoot', blurb: 'read ipconfig/ping/nslookup, name the fault', accent: '#34d399', kind: 'Exam PBQ' },
-  { id: 'wire-order-drill', title: 'T568A / T568B Wiring Sim', domain: '1.0', type: 'sim', blurb: 'order the pairs on both ends of a crossover cable', accent: '#f97316', kind: 'Exam sim' },
-  { id: 'firewall-builder-drill', title: 'Firewall Rule Builder Sim', domain: '4.0', type: 'sim', blurb: 'write the rule set from scratch, not just permit or deny', accent: '#ef4444', kind: 'Exam sim' },
-  { id: 'exam-console-drill', title: 'Network Troubleshooting Sim', domain: '5.0', type: 'sim', blurb: 'live command prompt, browser and router ACL you can actually break', accent: '#38bdf8', kind: 'Exam sim' },
-  { id: 'switch-vlan-fault-drill', title: 'Switch VLAN Troubleshooting', domain: '2.0', type: 'sim', blurb: 'two switches, three tickets, a console to investigate and dropdowns to answer', accent: '#0ea5e9', kind: 'Exam sim' },
-  { id: 'switch-port-fault-drill', title: 'Switch Port Troubleshooting', domain: '5.0', type: 'sim', blurb: 'duplex mismatch, err-disabled port, native VLAN mismatch, all in show output', accent: '#10b981', kind: 'Exam sim' },
-  { id: 'merge-addressing-drill', title: 'Multi-Site Addressing Sim', domain: '1.0', type: 'sim', blurb: 'three merging companies, 32 to 10,000 hosts, no overlap allowed', accent: '#8b5cf6', kind: 'Exam sim' },
-  { id: 'wireless-ap-drill', title: 'Wireless Deployment Sim', domain: '2.0', type: 'sim', blurb: 'click the firewall, the AP and the extender, configure all three to agree', accent: '#f59e0b', kind: 'Exam sim' },
+  { id: 'dmz-placement-drill', title: 'Screened Subnet (DMZ) PBQ', domain: '3.0', type: 'place', blurb: 'public services in the screened subnet, sensitive data inside', accent: '#f0883e', kind: 'Exam PBQ' },
+  { id: 'topology-placement-drill', title: 'Device Placement PBQ', domain: '3.0', type: 'place', blurb: 'place the firewall, switch, access point and servers', accent: '#e0566d', kind: 'Exam PBQ' },
+  { id: 'firewall-acl-drill', title: 'Firewall ACL PBQ', domain: '4.0', type: 'config', blurb: 'permit or deny each rule under least privilege', accent: '#d94f8a', kind: 'Exam PBQ' },
+  { id: 'firewall-builder-drill', title: 'Firewall Rule Builder Sim', domain: '4.0', type: 'sim', blurb: 'write the rule set from scratch, not just permit or deny', accent: '#c7102e', kind: 'Exam sim' },
 ];
 
 // Normalize a typed answer for forgiving comparison.
@@ -110,365 +80,132 @@ const normAns = (s: string): string =>
     .replace(/[^a-z0-9+/, ]/g, '')
     .replace(/\s+/g, ' ');
 
-const SUBNET_LABEL: Record<SubnetField, string> = {
-  mask: 'Subnet mask',
-  network: 'Network address',
-  broadcast: 'Broadcast address',
-  firstHost: 'First usable host',
-  lastHost: 'Last usable host',
-  hostCount: 'Usable hosts',
-};
-
 function shuffle<T>(arr: T[]): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return a;
+  return out;
 }
 
 export function PbqMode({
   onResource,
   openRequest,
 }: {
-  onResource: (conceptId: string) => void;
-  openRequest?: { id: string; n: number } | null;
+  onResource: (topic: string) => void;
+  openRequest: string | null;
 }) {
-  const [activeId, setActiveId] = useState<string | null>(openRequest?.id ?? null);
-  // A deep-link from a guided mission opens that exact PBQ. The nonce lets the
-  // same PBQ be re-opened on a repeat click.
-  useEffect(() => {
-    if (openRequest) setActiveId(openRequest.id);
-  }, [openRequest?.n]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [gen, setGen] = useState<Pbq | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(openRequest);
+  const [extra, setExtra] = useState<Pbq[]>([]);
   const [genBusy, setGenBusy] = useState(false);
   const [genErr, setGenErr] = useState('');
-  const source = PBQS.find((p) => p.id === activeId) ?? null;
-  // A generated PBQ takes over the runner until the student leaves or
-  // generates again. Strictly button-triggered.
-  const pbq = gen ?? source;
+
+  useEffect(() => {
+    if (openRequest) setActiveId(openRequest);
+  }, [openRequest]);
+
+  const all = useMemo(() => [...PBQS, ...extra], [extra]);
+  const active = all.find((p) => p.id === activeId) ?? null;
+
+  const back = () => {
+    setActiveId(null);
+    setGenErr('');
+  };
 
   const genSimilar = async () => {
-    if (!pbq || genBusy) return;
+    if (!active || genBusy) return;
     setGenBusy(true);
     setGenErr('');
-    const res = await generateSimilarPbq(pbq);
+    const res = await generateSimilarPbq(active);
     setGenBusy(false);
     if (!res.ok) {
       setGenErr(res.message);
       return;
     }
-    setGen(res.value);
+    setExtra((prev) => [...prev, res.value]);
+    setActiveId(res.value.id);
   };
 
-  if (activeId === 'port-drill') {
+  if (activeId === 'dmz-placement-drill') return <DmzPlacementDrill onBack={back} />;
+  if (activeId === 'topology-placement-drill') return <TopologyPlacementDrill onBack={back} />;
+  if (activeId === 'firewall-acl-drill') return <FirewallAclDrill onBack={back} />;
+  if (activeId === 'firewall-builder-drill') return <FirewallRuleBuilderDrill onBack={back} />;
+
+  if (active) {
     return (
-      <PortDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
+      <PbqRunner
+        pbq={active}
+        onBack={back}
+        onResource={onResource}
+        onGenerate={genSimilar}
+        genBusy={genBusy}
+        genErr={genErr}
       />
     );
   }
 
-  if (activeId === 'cidr-sizing-drill') {
-    return (
-      <CidrSizingDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-        onGuide={() => {
-          setActiveId('subnetting-guide');
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'subnetting-guide') {
-    return (
-      <SubnettingGuide
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'subnet-design-drill') {
-    return (
-      <SubnetDesignDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-        onGuide={() => {
-          setActiveId('subnetting-guide');
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'topology-placement-drill') {
-    return (
-      <TopologyPlacementDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'dmz-placement-drill') {
-    return (
-      <DmzPlacementDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'vlan-assign-drill') {
-    return (
-      <VlanAssignDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'tshoot-console-drill') {
-    return (
-      <TshootConsoleDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'firewall-acl-drill') {
-    return (
-      <FirewallAclDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'exam-console-drill') {
-    return (
-      <ExamConsoleDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'firewall-builder-drill') {
-    return (
-      <FirewallRuleBuilderDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'wireless-ap-drill') {
-    return (
-      <WirelessApDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'merge-addressing-drill') {
-    return (
-      <MergeAddressingDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'switch-vlan-fault-drill') {
-    return (
-      <SwitchVlanFaultDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'switch-port-fault-drill') {
-    return (
-      <SwitchPortFaultDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'wire-order-drill') {
-    return (
-      <WireOrderDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (activeId === 'wireless-channel-drill') {
-    return (
-      <WirelessChannelDrill
-        onBack={() => {
-          setActiveId(null);
-          setGen(null);
-          setGenErr('');
-        }}
-      />
-    );
-  }
-
-  if (!pbq) {
-    const openDrill = (id: string) => { setActiveId(id); setGen(null); setGenErr(''); };
-    const groups = TYPES.map((t) => ({
-      type: t,
-      drills: DRILLS.filter((dr) => dr.type === t.id),
-      items: PBQS.filter((p) => PBQ_KIND_TYPE[p.kind] === t.id),
-    })).filter((g) => g.drills.length > 0 || g.items.length > 0);
-
-    return (
-      <div className="study study-pbq">
-        <div className="study-intro wide">
-          <h1>Performance-Based Questions</h1>
-          <p className="study-lead">
-            The hands-on part of the exam, grouped by what you actually do in each one. Tiles marked{' '}
-            <b>Exam sim</b> are full replicas of the real performance-based interface, right down to
-            the chrome. <b>Exam PBQ</b> tiles are the same kind of task in this site's theme. The rest
-            are quick drills and a subnetting guide. Every tile shows the domain it covers, and
-            everything is graded with a breakdown of exactly what to review.
-          </p>
-
-          {groups.map((g, gi) => {
-            const count = g.drills.length + g.items.length;
-            return (
-              <details key={g.type.id} className="pbq-cat" open={gi === 0}>
-                <summary className="pbq-cat-head" style={{ '--accent': g.type.color } as React.CSSProperties}>
-                  <span className="pbq-cat-dot" style={{ background: g.type.color }} />
-                  <span className="pbq-cat-name">{g.type.name}</span>
-                  <span className="pbq-cat-meta">
-                    {g.type.blurb} &middot; {count} {count === 1 ? 'task' : 'tasks'}
-                  </span>
-                </summary>
-                <div className="pbq-grid">
-                  {g.drills.map((dr) => (
-                    <button
-                      key={dr.id}
-                      className="pbq-tile"
-                      onClick={() => openDrill(dr.id)}
-                      style={{ '--accent': dr.accent } as React.CSSProperties}
-                    >
-                      <span className="pbq-kind">{dr.kind}</span>
-                      <span className="pbq-tile-title">{dr.title}</span>
-                      <span className="pbq-tile-domain" style={{ color: dr.accent }}>
-                        {dr.domain} {domainName(dr.domain)}
-                      </span>
-                      <span className="pbq-tile-blurb">{dr.blurb}</span>
-                    </button>
-                  ))}
-                  {g.items.map((p) => {
-                    const accent = g.type.color;
-                    return (
-                      <button key={p.id} className="pbq-tile" onClick={() => { setActiveId(p.id); setGen(null); setGenErr(''); }} style={{ '--accent': accent } as React.CSSProperties}>
-                        <span className="pbq-kind">{KIND_LABEL[p.kind]}</span>
-                        <span className="pbq-tile-title">{p.title}</span>
-                        <span className="pbq-tile-domain" style={{ color: accent }}>
-                          {p.domain} {domainName(p.domain)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </details>
-            );
-          })}
-        </div>
-      </div>
-    );
-  }
+  // Everything on one hub, grouped by what you do in it.
+  const tiles: DrillMeta[] = [
+    ...DRILLS,
+    ...all.map((p) => ({
+      id: p.id,
+      title: p.title,
+      domain: p.domain,
+      type: PBQ_KIND_TYPE[p.kind],
+      blurb: p.instruction,
+      accent: DOMAINS.find((d) => d.id === p.domain)?.color ?? '#c7102e',
+      kind: KIND_LABEL[p.kind],
+    })),
+  ];
 
   return (
-    <PbqRunner
-      key={pbq.id}
-      pbq={pbq}
-      onBack={() => {
-        setActiveId(null);
-        setGen(null);
-        setGenErr('');
-      }}
-      onResource={onResource}
-      onGuide={() => {
-        setActiveId('subnetting-guide');
-        setGen(null);
-        setGenErr('');
-      }}
-      onGenerate={genSimilar}
-      genBusy={genBusy}
-      genErr={genErr}
-    />
+    <div className="study study-pbq">
+      <div className="study-intro">
+        <h1>Performance-Based Questions</h1>
+        <p className="study-lead">
+          The PBQs are where people lose Security+. They come first, they are worth more than a
+          multiple choice item, and they eat your clock if you let them. Everything here is graded
+          in the browser with per-item feedback, so you find out exactly which part you got wrong.
+        </p>
+        <p className="study-lead">
+          Grouped by what you actually do, because the interaction is the thing worth practising.
+        </p>
+      </div>
+
+      {TYPES.map((t) => {
+        const group = tiles.filter((d) => d.type === t.id);
+        if (group.length === 0) return null;
+        return (
+          <section key={t.id} className="pbq-group">
+            <header className="pbq-group-head">
+              <h2 style={{ color: t.color }}>{t.name}</h2>
+              <span>{t.blurb}</span>
+            </header>
+            <div className="pbq-grid">
+              {group.map((d) => (
+                <button key={d.id} className="pbq-tile" onClick={() => setActiveId(d.id)}>
+                  <span className="pbq-tile-kind" style={{ color: d.accent }}>
+                    {d.kind}
+                  </span>
+                  <h3>{d.title}</h3>
+                  <p>{d.blurb}</p>
+                  <span className="pbq-tile-domain">
+                    {d.domain} {domainName(d.domain)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
-function PbqRunner({ pbq, onBack, onResource, onGuide, onGenerate, genBusy, genErr }: { pbq: Pbq; onBack: () => void; onResource: (c: string) => void; onGuide: () => void; onGenerate: () => void; genBusy: boolean; genErr: string }) {
+function PbqRunner({ pbq, onBack, onResource, onGenerate, genBusy, genErr }: { pbq: Pbq; onBack: () => void; onResource: (c: string) => void; onGenerate: () => void; genBusy: boolean; genErr: string }) {
   const [grade, setGrade] = useState<Grade | null>(null);
-  const accent = DOMAINS.find((d) => d.id === pbq.domain)?.color ?? '#3b82f6';
+  const accent = DOMAINS.find((d) => d.id === pbq.domain)?.color ?? '#c7102e';
 
   return (
     <div className="study study-pbq">
@@ -476,6 +213,7 @@ function PbqRunner({ pbq, onBack, onResource, onGuide, onGenerate, genBusy, genE
         <div className="qs-left">
           <span className="qs-domain" style={{ color: accent }}>
             {KIND_LABEL[pbq.kind]} · {pbq.domain} {domainName(pbq.domain)}
+            {pbq.objective ? ` · ${pbq.objective}` : ''}
           </span>
           {pbq.ai && <span className="qs-ai">AI generated</span>}
         </div>
@@ -493,13 +231,12 @@ function PbqRunner({ pbq, onBack, onResource, onGuide, onGenerate, genBusy, genE
 
         {pbq.kind === 'match' && <MatchBody pbq={pbq} grade={grade} setGrade={setGrade} />}
         {pbq.kind === 'categorize' && <CategorizeBody pbq={pbq} grade={grade} setGrade={setGrade} />}
-        {pbq.kind === 'subnet' && <SubnetBody pbq={pbq} grade={grade} setGrade={setGrade} />}
         {pbq.kind === 'order' && <OrderBody pbq={pbq} grade={grade} setGrade={setGrade} />}
         {pbq.kind === 'recall' && <RecallBody pbq={pbq} grade={grade} setGrade={setGrade} />}
         {pbq.kind === 'teachback' && <TeachbackBody pbq={pbq} grade={grade} setGrade={setGrade} />}
       </div>
 
-      {grade && <Results grade={grade} pbq={pbq} onResource={onResource} onGuide={onGuide} onRetry={() => setGrade(null)} onGenerate={onGenerate} genBusy={genBusy} genErr={genErr} />}
+      {grade && <Results grade={grade} pbq={pbq} onResource={onResource} onRetry={() => setGrade(null)} onGenerate={onGenerate} genBusy={genBusy} genErr={genErr} />}
     </div>
   );
 }
@@ -589,61 +326,6 @@ function CategorizeBody({ pbq, grade, setGrade }: { pbq: CategorizePbq; grade: G
         })}
       </div>
       {!locked && <SubmitBar onSubmit={submit} disabled={Object.keys(ans).length < pbq.items.length} />}
-    </>
-  );
-}
-
-// ---------- Subnet ----------
-function SubnetBody({ pbq, grade, setGrade }: { pbq: SubnetPbq; grade: Grade | null; setGrade: (g: Grade) => void }) {
-  const [ans, setAns] = useState<Record<string, string>>({});
-  const locked = grade !== null;
-  const facts = useMemo(() => subnetFacts(pbq.ip, pbq.cidr), [pbq.ip, pbq.cidr]);
-
-  const correctFor = (f: SubnetField): string =>
-    f === 'hostCount' ? String(facts.hostCount) : (facts[f] as string);
-
-  const isOk = (f: SubnetField, v: string): boolean =>
-    f === 'hostCount' ? sameNum(v, facts.hostCount) : sameIp(v, facts[f] as string);
-
-  const submit = () => {
-    const parts: Part[] = pbq.fields.map((f) => {
-      const your = ans[f] ?? '';
-      return { label: SUBNET_LABEL[f], your: your || '(blank)', correct: correctFor(f), ok: isOk(f, your) };
-    });
-    const correct = parts.filter((p) => p.ok).length;
-    setGrade({ total: parts.length, correct, parts, insight: subnetInsight(pbq, parts) });
-  };
-
-  return (
-    <>
-      <div className="subnet-given">
-        <span>
-          Host: <b>{pbq.ip}</b>
-        </span>
-        <span>
-          CIDR: <b>/{pbq.cidr}</b>
-        </span>
-        <span className="subnet-hint">block size in the interesting octet = {256 - parseInt(facts.mask.split('.').slice(-1)[0], 10) || 256}</span>
-      </div>
-      <div className="subnet-fields">
-        {pbq.fields.map((f) => {
-          const v = ans[f] ?? '';
-          const state = locked ? (isOk(f, v) ? ' ok' : ' bad') : '';
-          return (
-            <label className={`subnet-field${state}`} key={f}>
-              <span>{SUBNET_LABEL[f]}</span>
-              <input
-                type="text"
-                value={v}
-                disabled={locked}
-                placeholder={f === 'hostCount' ? 'number' : 'a.b.c.d'}
-                onChange={(e) => setAns((a) => ({ ...a, [f]: e.target.value }))}
-              />
-            </label>
-          );
-        })}
-      </div>
-      {!locked && <SubmitBar onSubmit={submit} disabled={Object.keys(ans).length < pbq.fields.length} />}
     </>
   );
 }
@@ -804,12 +486,12 @@ function SubmitBar({ onSubmit, disabled }: { onSubmit: () => void; disabled: boo
   );
 }
 
-function Results({ grade, pbq, onResource, onGuide, onRetry, onGenerate, genBusy, genErr }: { grade: Grade; pbq: Pbq; onResource: (c: string) => void; onGuide: () => void; onRetry: () => void; onGenerate: () => void; genBusy: boolean; genErr: string }) {
+function Results({ grade, pbq, onResource, onRetry, onGenerate, genBusy, genErr }: { grade: Grade; pbq: Pbq; onResource: (c: string) => void; onRetry: () => void; onGenerate: () => void; genBusy: boolean; genErr: string }) {
   const pct = Math.round((grade.correct / grade.total) * 100);
   const perfect = grade.correct === grade.total;
   // The AI "generate similar" path only knows the original four kinds.
-  const canGenerate = pbq.kind === 'match' || pbq.kind === 'categorize' || pbq.kind === 'subnet' || pbq.kind === 'order';
-  const resources = (pbq.resources ?? []).map((id) => conceptById(id)).filter((c): c is NonNullable<typeof c> => !!c);
+  const canGenerate = pbq.kind === 'match' || pbq.kind === 'categorize' || pbq.kind === 'order';
+  const topics = (pbq.topics ?? []).map((id) => topicById(id)).filter((t): t is NonNullable<typeof t> => !!t);
   return (
     <div className="pbq-results">
       <div className={perfect ? 'pbq-score perfect' : 'pbq-score'}>
@@ -844,27 +526,19 @@ function Results({ grade, pbq, onResource, onGuide, onRetry, onGenerate, genBusy
         ))}
       </div>
 
-      {resources.length > 0 && (
+      {topics.length > 0 && (
         <div className="pbq-resources">
-          <span className="pbq-res-label">Brush up with a demo</span>
+          <span className="pbq-res-label">Read the topic, then watch the lecture</span>
           <div className="chip-row">
-            {resources.map((c) => (
-              <button key={c.id} className="big-btn ghost" onClick={() => onResource(c.id)}>
-                {c.title} →
+            {topics.map((t) => (
+              <button key={t.id} className="big-btn ghost" onClick={() => onResource(t.id)}>
+                {t.name} →
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {pbq.kind === 'subnet' && !perfect && (
-        <div className="subnet-review-prompt">
-          <span>Want to review the shortcut before trying again?</span>
-          <button className="big-btn ghost" onClick={onGuide}>
-            Open subnetting guide
-          </button>
-        </div>
-      )}
 
       <div className="pbq-result-actions">
         <button className="big-btn" onClick={onRetry}>
@@ -903,45 +577,36 @@ function teachbackInsight(correct: number, total: number): string {
 function matchInsight(pbq: MatchPbq, parts: Part[]): string {
   const miss = missedLabels(parts);
   if (miss.length === 0)
-    return pbq.id === 'pbq-ports'
-      ? 'Clean sweep on the port numbers. That memorization pays off all over the exam.'
-      : 'Every item mapped to the right layer. You clearly know which gear lives where.';
+    return 'Every one mapped correctly. Reading evidence and naming what you are looking at is the actual job, not just the exam.';
   const head = `You matched ${parts.length - miss.length} of ${parts.length}. Misses: ${miss.join(', ')}.`;
-  if (pbq.id === 'pbq-ports')
-    return `${head} Port numbers are pure recall. Hammer the Flashcards "Ports" set until they're automatic.`;
-  return `${head} Anchor each item to its layer: switch + MAC = Layer 2, router + IP = Layer 3, ports = Layer 4.`;
+  if (pbq.id === 'pbq-attack-id')
+    return `${head} Go back to the log shape rather than the attack name. One password across many accounts is spraying; real leaked pairs replayed is stuffing. The evidence tells you which.`;
+  return `${head} Read what the evidence proves, not what it sounds like.`;
 }
 
 function categorizeInsight(pbq: CategorizePbq, parts: Part[]): string {
   const miss = missedLabels(parts);
-  if (miss.length === 0) return 'Sorted every item correctly. Nice work. You can tell these apart under pressure.';
+  if (miss.length === 0) return 'Sorted every item correctly. You can tell these apart under pressure, which is the part that counts.';
   const head = `You placed ${parts.length - miss.length} of ${parts.length} correctly. Re-check: ${miss.join(', ')}.`;
-  if (pbq.id === 'pbq-tcpudp') return `${head} The test: "is a late packet useless?" If yes → UDP (voice, video, DNS, DHCP); if every byte matters → TCP.`;
-  if (pbq.id === 'pbq-devlayer') return `${head} Hubs/repeaters move bits (L1), switches/bridges move frames by MAC (L2), routers move packets by IP (L3).`;
-  if (pbq.id === 'pbq-pubpriv') return `${head} Private blocks are 10/8, 172.16–172.31, and 192.168/16. Watch the 172 trap: it ends at 172.31.`;
+  if (pbq.id === 'pbq-control-sort')
+    return `${head} Ask what the control DOES, not what it is made of. Blocks it: preventive. Discourages it: deterrent. Finds it: detective. Fixes it: corrective. Stands in for a control you cannot deploy: compensating.`;
+  if (pbq.id === 'pbq-shared-resp')
+    return `${head} Your data and your access are yours in every model. Physical and hypervisor are always the provider. Everything in between moves with the service model.`;
   return head;
-}
-
-function subnetInsight(pbq: SubnetPbq, parts: Part[]): string {
-  const miss = missedLabels(parts);
-  if (miss.length === 0) return `Spot on for ${pbq.ip} /${pbq.cidr}. Your subnet math is solid.`;
-  const tips: string[] = [];
-  if (miss.includes('Network address')) tips.push('network = IP AND mask (round the interesting octet down to a multiple of the block size)');
-  if (miss.includes('Broadcast address')) tips.push('broadcast = network + block size − 1 in the interesting octet');
-  if (miss.includes('Usable hosts')) tips.push('usable hosts = 2^(host bits) − 2');
-  if (miss.includes('Subnet mask')) tips.push('the mask comes straight from the CIDR (count the 1-bits)');
-  if (miss.includes('First usable host')) tips.push('first host = network + 1');
-  if (miss.includes('Last usable host')) tips.push('last host = broadcast − 1');
-  return `You got ${parts.length - miss.length} of ${parts.length}. Review: ${miss.join(', ')}. Remember: ${tips.join('; ')}.`;
 }
 
 function orderInsight(pbq: OrderPbq, correct: number): string {
   const total = pbq.items.length;
-  if (correct === total)
-    return pbq.id === 'pbq-troubleshoot'
-      ? 'Perfect order. It always starts with Identify the problem and ends with Document. Verify functionality before you document.'
-      : 'Perfect. DORA: Discover, Offer, Request, Acknowledge.';
-  if (pbq.id === 'pbq-troubleshoot')
-    return `${correct} of ${total} in place. Lock in the bookends: step 1 is always Identify the problem, step 7 is always Document. Test your theory before you act, and verify before you close.`;
-  return `${correct} of ${total} in place. Remember DORA: Discover → Offer → Request → Acknowledge.`;
+  if (correct === total) {
+    if (pbq.id === 'pbq-ir-order')
+      return 'Perfect. The two that catch people: preparation happens before anything goes wrong, and containment always comes before eradication.';
+    if (pbq.id === 'pbq-volatility')
+      return 'Perfect. Memory before disk, always. Pull the plug first and everything above disk is gone for good.';
+    return 'Perfect order.';
+  }
+  if (pbq.id === 'pbq-ir-order')
+    return `${correct} of ${total} in place. Lock the bookends: preparation is first and happens before any incident, lessons learned is last. In the middle, stop the bleeding (containment) before you remove the cause (eradication).`;
+  if (pbq.id === 'pbq-volatility')
+    return `${correct} of ${total} in place. Run it from most fleeting to most durable: registers and cache, RAM, temp and swap, disk, remote logs, then archives.`;
+  return `${correct} of ${total} in place.`;
 }

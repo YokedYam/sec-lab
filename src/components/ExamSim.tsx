@@ -2,13 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { EXAM_BANK } from '../examData';
 import { drawFresh, shuffleAllChoices } from '../shuffle';
 import type { QuizQuestion } from '../quizData';
-import { DOMAINS, domainName } from '../study';
+import { DOMAINS, EXAM, domainName } from '../study';
 import { explainMissedExamQuestion } from '../ai';
 import { lectureResourcesForQuestion } from '../lectureResources';
 
-const EXAM_SIZE = 65;
-const PASSING_SCORE = 39;
-const EXAM_SECONDS = 90 * 60;
+// Everything here comes from the one EXAM block in study.ts, so switching to
+// SY0-801 later is a single edit rather than a hunt through the components.
+// The bank is still a seed, so a session cannot draw more than the bank holds.
+const EXAM_SIZE = Math.min(EXAM.questions, EXAM_BANK.length);
+const PASSING_SCORE = Math.ceil(EXAM_SIZE * EXAM.passRatio);
+const EXAM_SECONDS = EXAM.minutes * 60;
+const CLOCK = `${EXAM.minutes}:00`;
 
 type Phase = 'intro' | 'active' | 'results';
 type AiNotes = Record<number, string>;
@@ -134,14 +138,21 @@ export function ExamSim({ onExit }: { onExit?: () => void }) {
           <span className="exam-kicker">Simulated exam</span>
           <h1>Exam Sim</h1>
           <p className="study-lead">
-            A timed 65-question run from the harder bank. No backtracking, hints, or instant
-            feedback. Treat it like the real thing, then review the misses by domain.
+            A timed run from the harder bank. No backtracking, no hints, no instant feedback.
+            Treat it like the real thing, then review the misses by domain.
           </p>
           <div className="exam-rules">
-            <div><b>65</b><span>questions</span></div>
-            <div><b>90:00</b><span>countdown</span></div>
-            <div><b>{PASSING_SCORE}/65</b><span>practice pass line</span></div>
+            <div><b>{EXAM_SIZE}</b><span>questions</span></div>
+            <div><b>{CLOCK}</b><span>countdown</span></div>
+            <div><b>{PASSING_SCORE}/{EXAM_SIZE}</b><span>practice pass line</span></div>
           </div>
+          <p className="exam-note">
+            The real {EXAM.code} runs up to {EXAM.questions} questions in {EXAM.minutes} minutes and
+            scores you {EXAM.scaledPass} out of {EXAM.scaledMax} on a scale, not a percentage, so a
+            raw percent cannot be converted into a scaled score. The pass line here is a raw{' '}
+            {Math.round(EXAM.passRatio * 100)} percent, which is the usual estimate. Treat it as a
+            guide, not a prediction.
+          </p>
           <div className="exam-intro-actions">
             <button className="big-btn" onClick={startExam}>
               Start Exam

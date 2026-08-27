@@ -167,24 +167,24 @@ export function FirewallRuleBuilderDrill({ onBack }: { onBack?: () => void } = {
         <div className="frb-main">
           <div className="frb-diagram">
             <svg viewBox="0 0 620 210" className="frb-svg" role="img" aria-label="Company B network: hosts and internet on the left, firewall in the middle, servers on the right">
-              <rect x="8" y="14" width="150" height="82" rx="8" fill="#eef7fd" stroke="#bcdcef" />
+              <rect x="8" y="14" width="150" height="82" rx="8" fill="#f8f6f7" stroke="#f0bbc3" />
               <text x="83" y="30" className="frb-zone" textAnchor="middle">INTERNET</text>
-              <ellipse cx="52" cy="62" rx="30" ry="17" fill="#fff" stroke="#9ab4c6" />
+              <ellipse cx="52" cy="62" rx="30" ry="17" fill="#fff" stroke="#bbacae" />
               <text x="52" y="66" className="frb-mini" textAnchor="middle">WAN</text>
-              <rect x="96" y="48" width="46" height="26" rx="4" fill="#4a5a6a" />
+              <rect x="96" y="48" width="46" height="26" rx="4" fill="#615355" />
               <text x="119" y="88" className="frb-mini" textAnchor="middle">Router_1</text>
               <text x="119" y="99" className="frb-mini dim" textAnchor="middle">40.1.2.1</text>
 
               <rect x="8" y="112" width="150" height="86" rx="8" fill="#eefaf3" stroke="#bfe6d2" />
               <text x="83" y="128" className="frb-zone" textAnchor="middle">HOSTS</text>
-              <rect x="28" y="140" width="42" height="28" rx="3" fill="#4a5a6a" />
-              <rect x="96" y="140" width="42" height="28" rx="3" fill="#4a5a6a" />
+              <rect x="28" y="140" width="42" height="28" rx="3" fill="#615355" />
+              <rect x="96" y="140" width="42" height="28" rx="3" fill="#615355" />
               <text x="49" y="182" className="frb-mini" textAnchor="middle">PC_1</text>
               <text x="49" y="193" className="frb-mini dim" textAnchor="middle">30.1.2.100</text>
               <text x="117" y="182" className="frb-mini" textAnchor="middle">PC_2</text>
               <text x="117" y="193" className="frb-mini dim" textAnchor="middle">30.1.2.200</text>
 
-              <path d="M158 62 L206 62 M158 154 L206 154 L206 62" fill="none" stroke="#8ec9e8" strokeWidth="2" />
+              <path d="M158 62 L206 62 M158 154 L206 154 L206 62" fill="none" stroke="#ea8c9a" strokeWidth="2" />
 
               <g transform="translate(206 40)">
                 <rect x="0" y="0" width="54" height="128" rx="4" fill="#e8613c" />
@@ -196,7 +196,7 @@ export function FirewallRuleBuilderDrill({ onBack }: { onBack?: () => void } = {
                 <text x="27" y="146" className="frb-mini" textAnchor="middle">Firewall</text>
               </g>
 
-              <path d="M260 104 L306 104" fill="none" stroke="#8ec9e8" strokeWidth="2" />
+              <path d="M260 104 L306 104" fill="none" stroke="#ea8c9a" strokeWidth="2" />
 
               <rect x="306" y="14" width="300" height="184" rx="8" fill="#fdeef2" stroke="#f0c2ce" />
               <text x="456" y="32" className="frb-zone" textAnchor="middle">SERVERS</text>
@@ -206,11 +206,11 @@ export function FirewallRuleBuilderDrill({ onBack }: { onBack?: () => void } = {
                 { y: 156, name: 'FTP Server', ip: FTP },
               ].map((s) => (
                 <g key={s.ip}>
-                  <path d={`M306 104 L346 ${s.y + 16}`} fill="none" stroke="#8ec9e8" strokeWidth="2" />
-                  <rect x="346" y={s.y} width="30" height="34" rx="3" fill="#4a5a6a" />
-                  <rect x="350" y={s.y + 5} width="22" height="5" rx="1" fill="#6b7b8b" />
-                  <rect x="350" y={s.y + 14} width="22" height="5" rx="1" fill="#6b7b8b" />
-                  <rect x="350" y={s.y + 23} width="22" height="5" rx="1" fill="#6b7b8b" />
+                  <path d={`M306 104 L346 ${s.y + 16}`} fill="none" stroke="#ea8c9a" strokeWidth="2" />
+                  <rect x="346" y={s.y} width="30" height="34" rx="3" fill="#615355" />
+                  <rect x="350" y={s.y + 5} width="22" height="5" rx="1" fill="#827476" />
+                  <rect x="350" y={s.y + 14} width="22" height="5" rx="1" fill="#827476" />
+                  <rect x="350" y={s.y + 23} width="22" height="5" rx="1" fill="#827476" />
                   <text x="386" y={s.y + 15} className="frb-mini">{s.name}</text>
                   <text x="386" y={s.y + 28} className="frb-mini dim">{s.ip}</text>
                 </g>

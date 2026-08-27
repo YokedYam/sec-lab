@@ -1,99 +1,59 @@
-import type { ConceptId, DomainId } from './study';
+import type { DomainId, TopicId } from './study';
 
 export interface Flashcard {
   id: string;
   domain: DomainId;
-  topic: string;
-  conceptId?: ConceptId; // links to a Learn demo
+  topic: TopicId;
   front: string;
   back: string;
 }
 
-// High-yield + commonly-confused Network+ facts. Fronts are quick prompts;
-// backs are plain-English answers with a memory hook where it helps.
+// High-yield Security+ facts. Fronts are quick prompts, backs are plain English
+// with a memory hook where one helps. Anything that is really a confusable PAIR
+// belongs in confusionData.ts instead, where the drill can do it justice.
 export const FLASHCARDS: Flashcard[] = [
-  // ---- Ports & protocols (memorize these for the exam) ----
-  { id: 'fc-port-ftp', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'FTP: port(s) and transport?', back: 'TCP 20 (data) and 21 (control). Transfers files; unencrypted.' },
-  { id: 'fc-port-ssh', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'SSH: port and use?', back: 'TCP 22. Encrypted remote shell/admin. SFTP and SCP ride on it too.' },
-  { id: 'fc-port-telnet', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'Telnet: port and warning?', back: 'TCP 23. Remote shell but unencrypted. Use SSH (22) instead.' },
-  { id: 'fc-port-smtp', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'SMTP: port and use?', back: 'TCP 25. Sends email between servers. (587 for secure submission.)' },
-  { id: 'fc-port-dns', domain: '1.0', topic: 'Ports', conceptId: 'dns', front: 'DNS: port and transport?', back: 'Port 53, UDP for lookups, TCP for zone transfers/large replies. Name → IP.' },
-  { id: 'fc-port-dhcp', domain: '1.0', topic: 'Ports', conceptId: 'dhcp', front: 'DHCP: ports and transport?', back: 'UDP 67 (server) and 68 (client). Hands out IP config automatically.' },
-  { id: 'fc-port-tftp', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'TFTP: port and transport?', back: 'UDP 69. Trivial file transfer: no auth, used for configs/firmware.' },
-  { id: 'fc-port-http', domain: '1.0', topic: 'Ports', conceptId: 'http', front: 'HTTP: port?', back: 'TCP 80. Unencrypted web traffic.' },
-  { id: 'fc-port-https', domain: '1.0', topic: 'Ports', conceptId: 'tls', front: 'HTTPS: port and what secures it?', back: 'TCP 443. HTTP wrapped in TLS for encryption.' },
-  { id: 'fc-port-ntp', domain: '3.0', topic: 'Ports', front: 'NTP: port and use?', back: 'UDP 123. Synchronizes clocks across devices.' },
-  { id: 'fc-port-snmp', domain: '3.0', topic: 'Ports', front: 'SNMP: ports and use?', back: 'UDP 161 (queries) and 162 (traps). Monitor/manage network devices. Use v3 for encryption.' },
-  { id: 'fc-port-ldap', domain: '4.0', topic: 'Ports', front: 'LDAP / LDAPS: ports?', back: 'LDAP TCP 389, LDAPS (encrypted) TCP 636. Directory lookups (e.g., Active Directory).' },
-  { id: 'fc-port-rdp', domain: '2.0', topic: 'Ports', front: 'RDP: port and use?', back: 'TCP 3389. Remote Desktop to Windows machines.' },
-  { id: 'fc-port-smb', domain: '2.0', topic: 'Ports', front: 'SMB: port and use?', back: 'TCP 445. Windows file/printer sharing.' },
-  { id: 'fc-port-syslog', domain: '3.0', topic: 'Ports', front: 'Syslog: port?', back: 'UDP 514. Centralized logging from network devices.' },
-  { id: 'fc-port-sqlmail', domain: '1.0', topic: 'Ports', conceptId: 'ports', front: 'POP3 vs IMAP: ports?', back: 'POP3 TCP 110 (downloads + removes). IMAP TCP 143 (syncs, keeps mail on server). Secure: 995 / 993.' },
+  // ---- 1.0 General Security Concepts ----
+  { id: 'fc-cia', domain: '1.0', topic: 'cia-triad', front: 'CIA triad: what does each letter protect against?', back: 'Confidentiality stops disclosure. Integrity stops unauthorized change. Availability stops downtime. Ransomware hits availability first, and confidentiality too if the data was also stolen.' },
+  { id: 'fc-nonrep', domain: '1.0', topic: 'cia-triad', front: 'What gives you non-repudiation?', back: 'A digital signature. Signing with a private key only you hold means you cannot credibly deny sending it. A plain hash proves integrity but not who produced it.' },
+  { id: 'fc-aaa', domain: '1.0', topic: 'aaa', front: 'AAA: name the three As.', back: 'Authentication proves who you are. Authorization decides what you can do. Accounting logs what you did. Identification comes first and is just the claim.' },
+  { id: 'fc-controls-cat', domain: '1.0', topic: 'control-types', front: 'The four control CATEGORIES?', back: 'Technical (a system enforces it), Managerial (paperwork and decisions), Operational (people doing the work), Physical (you can touch it). A guard is operational; the gate is physical.' },
+  { id: 'fc-controls-fn', domain: '1.0', topic: 'control-types', front: 'The six control FUNCTIONS?', back: 'Preventive, Deterrent, Detective, Corrective, Compensating, Directive. Compensating is the tell whenever the scenario says the proper fix cannot be applied yet.' },
+  { id: 'fc-zero-trust', domain: '1.0', topic: 'zero-trust', front: 'Zero Trust: the control plane pieces?', back: 'Policy Engine decides, Policy Administrator issues the token, Policy Enforcement Point does what it is told. The mantra is never trust, always verify, and assume breach.' },
+  { id: 'fc-pki-chain', domain: '1.0', topic: 'pki', front: 'Root CA vs Intermediate CA vs RA?', back: 'Root CA is the trust anchor and stays offline. Intermediate CA signs day to day so the root is not exposed. RA only verifies identity before a certificate is issued, it never signs.' },
+  { id: 'fc-pfs', domain: '1.0', topic: 'symmetric-asymmetric', front: 'What does Perfect Forward Secrecy protect against?', back: 'Someone recording your encrypted traffic today and decrypting it later after stealing the server key. PFS uses an ephemeral session key per session, so the long-term key cannot unlock past sessions.' },
+  { id: 'fc-key-escrow', domain: '1.0', topic: 'pki', front: 'What is key escrow, and what is the tradeoff?', back: 'A third party holds a copy of the key so the organization can recover data. Useful when an employee leaves. The tradeoff is that the escrow becomes a very attractive single target.' },
+  { id: 'fc-salt', domain: '1.0', topic: 'hashing', front: 'Why salt a password hash?', back: 'A salt is random data added before hashing, so identical passwords produce different hashes. It kills rainbow tables. It does not slow down a targeted brute force, which is what key stretching is for.' },
 
-  // ---- OSI model ----
-  { id: 'fc-osi-layers', domain: '1.0', topic: 'OSI model', front: 'Name the 7 OSI layers, 1→7.', back: 'Physical, Data Link, Network, Transport, Session, Presentation, Application. Mnemonic: "Please Do Not Throw Sausage Pizza Away."' },
-  { id: 'fc-osi-l2', domain: '1.0', topic: 'OSI model', conceptId: 'mac', front: 'OSI Layer 2: name, address, device?', back: 'Data Link. Uses MAC addresses. Switches live here. Forwards frames on the local link.' },
-  { id: 'fc-osi-l3', domain: '1.0', topic: 'OSI model', conceptId: 'router', front: 'OSI Layer 3: name, address, device?', back: 'Network. Uses IP addresses. Routers live here. Routes packets between networks.' },
-  { id: 'fc-osi-l4', domain: '1.0', topic: 'OSI model', conceptId: 'tcp', front: 'OSI Layer 4: name and protocols?', back: 'Transport. TCP (reliable) and UDP (fast). Uses port numbers to reach the right app.' },
-  { id: 'fc-osi-pdu', domain: '1.0', topic: 'OSI model', front: 'PDU names at L2 / L3 / L4?', back: 'L2 = frame, L3 = packet, L4 = segment (TCP) / datagram (UDP). "Some People Fear Birthdays" → Segment, Packet, Frame, Bits.' },
+  // ---- 2.0 Threats, Vulnerabilities, and Mitigations ----
+  { id: 'fc-actors', domain: '2.0', topic: 'threat-actors', front: 'Which threat actor has the most resources and patience?', back: 'Nation state. Highest funding, highest sophistication, and willing to sit in a network for months. Motivations are espionage and disruption, not money. Script kiddie is the opposite on every axis.' },
+  { id: 'fc-insider', domain: '2.0', topic: 'threat-actors', front: 'Why is an insider so dangerous?', back: 'They already have legitimate access and know where the valuable data is, so they skip most of the attack chain. Detection leans on behaviour analytics and separation of duties rather than perimeter controls.' },
+  { id: 'fc-phish-family', domain: '2.0', topic: 'social-engineering', front: 'Phishing, vishing, smishing, whaling: what separates them?', back: 'Channel picks the word: email, voice, SMS. Whaling is the exception, named for the target being an executive. Spear phishing is any of these aimed at one specific person.' },
+  { id: 'fc-worm', domain: '2.0', topic: 'malware', front: 'Worm vs virus vs trojan?', back: 'A worm spreads by itself over the network. A virus needs a host file and a user to run it. A trojan is something the user installs on purpose because it looks useful.' },
+  { id: 'fc-logic-bomb', domain: '2.0', topic: 'malware', front: 'What is a logic bomb?', back: 'Malicious code that waits for a trigger: a date, a file change, or an account disappearing from payroll. That last one is the classic disgruntled-admin scenario.' },
+  { id: 'fc-sqli', domain: '2.0', topic: 'web-attacks', front: 'What actually stops SQL injection?', back: 'Parameterized queries, also called prepared statements. Input validation helps but is not the fix. The root cause is that the database was asked to treat user data as part of the command.' },
+  { id: 'fc-ioc', domain: '2.0', topic: 'forensics', front: 'Name some indicators of compromise.', back: 'Impossible travel, out-of-hours account use, a spike in outbound data, new admin accounts, missing logs, blocked content that suddenly appears. Missing logs is a big one: attackers clear their tracks.' },
 
-  // ---- Confusion pairs (the ones beginners mix up) ----
-  { id: 'fc-conf-macip', domain: '1.0', topic: 'Confusion pairs', conceptId: 'mac', front: 'MAC vs IP: what is the difference?', back: 'MAC = physical, burned-in, used on the local link, never changes. IP = logical, assigned, used to route across networks. MAC = street address; IP = full mailing address.' },
-  { id: 'fc-conf-tcpudp', domain: '1.0', topic: 'Confusion pairs', conceptId: 'udp', front: 'TCP vs UDP: when to use each?', back: 'TCP: reliable, ordered, does a handshake. Good for web, email, file transfer. UDP: fast, connectionless. Good for voice, video, DNS, gaming. "Lost packet useless? Use UDP."' },
-  { id: 'fc-conf-hubswitch', domain: '2.0', topic: 'Confusion pairs', conceptId: 'switch', front: 'Hub vs Switch vs Router?', back: 'Hub: dumb, repeats to all ports (L1). Switch: forwards by MAC, one network (L2). Router: connects different networks by IP (L3).' },
-  { id: 'fc-conf-routerswitch', domain: '2.0', topic: 'Confusion pairs', conceptId: 'router', front: 'Switch vs Router: one-liner?', back: 'Switch connects devices WITHIN one network (L2, MAC). Router connects DIFFERENT networks together (L3, IP).' },
-  { id: 'fc-conf-tlsssl', domain: '4.0', topic: 'Confusion pairs', conceptId: 'tls', front: 'TLS vs SSL?', back: 'Same idea: encrypt data in transit. SSL is the old, deprecated version; TLS is the modern, secure replacement. People still say "SSL" but mean TLS.' },
-  { id: 'fc-conf-natpat', domain: '1.0', topic: 'Confusion pairs', conceptId: 'router', front: 'NAT vs PAT?', back: 'NAT maps private IPs to public IPs. PAT (NAT overload) maps MANY private IPs to ONE public IP using port numbers. What your home router does.' },
-  { id: 'fc-conf-ospfbgp', domain: '2.0', topic: 'Confusion pairs', conceptId: 'bgp', front: 'OSPF vs BGP?', back: 'OSPF = interior (inside one organization), link-state, fast. BGP = exterior, routes between organizations. The internet’s backbone protocol.' },
-  { id: 'fc-conf-csma', domain: '2.0', topic: 'Confusion pairs', front: 'CSMA/CD vs CSMA/CA?', back: 'CD = Collision Detection (old wired Ethernet, detect after). CA = Collision Avoidance (Wi-Fi, avoid before). Wireless can’t detect collisions, so it avoids them.' },
-  { id: 'fc-conf-rpoto', domain: '3.0', topic: 'Confusion pairs', front: 'RPO vs RTO?', back: 'RPO = how much DATA you can lose (time between backups). RTO = how much TIME to restore service. Point = data, Time = uptime.' },
-  { id: 'fc-conf-saml', domain: '4.0', topic: 'Confusion pairs', front: 'Authentication vs Authorization?', back: 'Authentication = proving WHO you are (login). Authorization = what you are ALLOWED to do (permissions). AuthN first, then AuthZ.' },
+  // ---- 3.0 Security Architecture ----
+  { id: 'fc-shared-resp', domain: '3.0', topic: 'cloud-models', front: 'Shared responsibility: who patches the OS?', back: 'IaaS: you do. PaaS and SaaS: the provider does. The provider is always responsible for physical security of the data centre, and you are always responsible for your own data and access.' },
+  { id: 'fc-data-states', domain: '3.0', topic: 'data-states', front: 'The three states of data, and how you protect each?', back: 'At rest (full disk or file encryption), in transit (TLS or a VPN), in use (hardest, because it must be decrypted in memory; needs enclaves or careful access control).' },
+  { id: 'fc-sites', domain: '3.0', topic: 'resilience', front: 'Hot vs warm vs cold site?', back: 'Hot is running with live data, failover in minutes, most expensive. Cold is an empty room with power, cheapest, takes weeks. Warm sits between: hardware ready, data needs restoring.' },
+  { id: 'fc-raid', domain: '3.0', topic: 'resilience', front: 'RAID gives you which part of the triad, and what does it NOT replace?', back: 'Availability. It is not a backup. RAID survives a dead disk; it happily replicates a deletion, a corruption, or a ransomware encryption across every disk instantly.' },
+  { id: 'fc-321', domain: '3.0', topic: 'backups', front: 'The 3-2-1 backup rule?', back: 'Three copies, on two different media types, with one offsite. Modern advice adds one offline or immutable copy, because ransomware goes looking for the backups.' },
 
-  // ---- Subnetting ----
-  { id: 'fc-sub-hosts', domain: '1.0', topic: 'Subnetting', conceptId: 'subnet', front: 'Formula for usable hosts in a subnet?', back: '2^(host bits) − 2. Subtract 2 for the network and broadcast addresses. /24 → 8 host bits → 254 usable.' },
-  { id: 'fc-sub-24', domain: '1.0', topic: 'Subnetting', conceptId: 'subnet', front: '/24: mask and usable hosts?', back: '255.255.255.0, 254 usable hosts.' },
-  { id: 'fc-sub-30', domain: '1.0', topic: 'Subnetting', conceptId: 'subnet', front: '/30: mask, usable hosts, common use?', back: '255.255.255.252, 2 usable hosts. Perfect for point-to-point router links.' },
-  { id: 'fc-sub-priv', domain: '1.0', topic: 'Subnetting', conceptId: 'ip', front: 'The three private IPv4 ranges?', back: '10.0.0.0/8, 172.16.0.0/12 (172.16–172.31), 192.168.0.0/16. Not routable on the public internet.' },
-  { id: 'fc-sub-apipa', domain: '5.0', topic: 'Subnetting', conceptId: 'dhcp', front: 'What does a 169.254.x.x address mean?', back: 'APIPA self-assignment: the host couldn’t reach a DHCP server. Troubleshoot DHCP reachability.' },
-  { id: 'fc-sub-magic', domain: '1.0', topic: 'Subnetting', conceptId: 'subnet', front: 'What is the "block size" (magic number) trick?', back: 'Block size = 256 − mask octet. Subnets increment by that. E.g. /26 mask 192 → block size 64 → networks .0, .64, .128, .192.' },
+  // ---- 4.0 Security Operations ----
+  { id: 'fc-baseline', domain: '4.0', topic: 'hardening', front: 'What is a secure baseline?', back: 'The documented known-good configuration you deploy from, then enforce and monitor for drift. Establish, deploy, maintain. Configuration drift is what makes the maintain step matter.' },
+  { id: 'fc-cvss', domain: '4.0', topic: 'vulnerability-management', front: 'What does a CVSS score tell you, and what does it miss?', back: '0 to 10 severity of the vulnerability itself. It knows nothing about your environment, so a 9.8 on an isolated lab box may matter less than a 6.0 on your public payment server. That context is why you also do risk analysis.' },
+  { id: 'fc-fim', domain: '4.0', topic: 'endpoint-security', front: 'What does File Integrity Monitoring do?', back: 'Hashes important files and alerts when one changes unexpectedly. It protects integrity, and it is how you catch a modified system binary or an unauthorized config change.' },
+  { id: 'fc-edr', domain: '4.0', topic: 'endpoint-security', front: 'EDR vs traditional antivirus?', back: 'Antivirus matches known signatures. EDR watches behaviour, records it, and lets you investigate and roll back. XDR extends the same idea across email, cloud and network, not just endpoints.' },
+  { id: 'fc-spf-dkim', domain: '4.0', topic: 'email-security', front: 'SPF vs DKIM vs DMARC?', back: 'SPF lists which servers may send for the domain. DKIM signs the message so it can be verified. DMARC sets the policy for failures and turns on reporting. All three are DNS records.' },
+  { id: 'fc-order-volatility', domain: '4.0', topic: 'forensics', front: 'Order of volatility, most to least?', back: 'CPU registers and cache, RAM, temp files and swap, disk, remote logs and monitoring, then archives and printouts. Capture memory before you ever power the machine off.' },
+  { id: 'fc-ir-phases', domain: '4.0', topic: 'incident-response', front: 'The incident response phases in order?', back: 'Preparation, Detection, Analysis, Containment, Eradication, Recovery, Lessons Learned. Containment always comes before eradication. Stop the bleeding, then remove the cause.' },
 
-  // ---- Wireless & cabling ----
-  { id: 'fc-wifi-bands', domain: '2.0', topic: 'Wireless', front: '2.4 GHz vs 5 GHz trade-off?', back: '2.4 GHz: longer range, more interference, slower. 5 GHz: faster, shorter range. Lower frequency = farther reach.' },
-  { id: 'fc-wifi-gen', domain: '2.0', topic: 'Wireless', front: 'Wi-Fi 6 = which 802.11 standard?', back: '802.11ax. Wi-Fi 5 = 802.11ac, Wi-Fi 4 = 802.11n. Higher number = newer/faster.' },
-  { id: 'fc-cable-cat', domain: '2.0', topic: 'Cabling', front: 'Cat 5e vs Cat 6 vs Cat 6a speeds?', back: 'Cat 5e: 1 Gbps. Cat 6: 10 Gbps up to ~55 m. Cat 6a: 10 Gbps up to 100 m. Copper Ethernet max run ≈ 100 m.' },
-  { id: 'fc-fiber', domain: '2.0', topic: 'Cabling', front: 'Single-mode vs multimode fiber?', back: 'Single-mode: tiny core, laser, very long distance (km+). Multimode: bigger core, LED, shorter runs (campus/building).' },
-  { id: 'fc-poe', domain: '2.0', topic: 'Cabling', front: 'What is PoE used for?', back: 'Power over Ethernet: sends power + data over one cable to APs, IP cameras, and phones where there’s no outlet.' },
-
-  // ---- Services & operations ----
-  { id: 'fc-dhcp-dora', domain: '1.0', topic: 'DHCP', conceptId: 'dhcp', front: 'The DHCP 4-step process?', back: 'DORA: Discover, Offer, Request, Acknowledge.' },
-  { id: 'fc-dns-records', domain: '1.0', topic: 'DNS', conceptId: 'dns', front: 'A vs AAAA vs CNAME vs MX vs PTR?', back: 'A = name→IPv4, AAAA = name→IPv6, CNAME = alias, MX = mail server, PTR = reverse (IP→name).' },
-  { id: 'fc-snmp-versions', domain: '3.0', topic: 'Monitoring', front: 'Why use SNMPv3?', back: 'v3 adds authentication and encryption. v1/v2c send community strings in clear text.' },
-  { id: 'fc-fhrp', domain: '3.0', topic: 'High availability', conceptId: 'gateway', front: 'What does FHRP (HSRP/VRRP) do?', back: 'Two routers share one virtual gateway IP. If the active dies, the standby takes over: no client changes. A backup gateway.' },
-  { id: 'fc-vlan', domain: '2.0', topic: 'VLANs', conceptId: 'switch', front: 'What problem do VLANs solve?', back: 'They split one physical switch into separate logical networks / broadcast domains for segmentation and security.' },
-
-  // ---- Security ----
-  { id: 'fc-cia', domain: '4.0', topic: 'Security concepts', front: 'What is the CIA triad?', back: 'Confidentiality (secrecy), Integrity (unaltered), Availability (uptime). The three goals of security.' },
-  { id: 'fc-vpn-types', domain: '4.0', topic: 'VPN', conceptId: 'vpn', front: 'Site-to-site vs client-to-site VPN?', back: 'Site-to-site: connects two whole networks (office to office). Client-to-site (remote access): one user’s device tunnels into the network.' },
-  { id: 'fc-aaa', domain: '4.0', topic: 'Authentication', front: 'RADIUS vs TACACS+?', back: 'RADIUS: UDP, encrypts only the password, cross-vendor, often Wi-Fi/802.1X. TACACS+: TCP, encrypts the whole payload, Cisco, granular command control.' },
-  { id: 'fc-attacks', domain: '4.0', topic: 'Attacks', conceptId: 'tls', front: 'What is an on-path (MITM) attack?', back: 'Attacker secretly relays/alters traffic between two parties (e.g., via ARP poisoning). Encryption (TLS) limits the damage.' },
-  { id: 'fc-evil', domain: '4.0', topic: 'Wireless attacks', front: 'Evil twin vs rogue AP?', back: 'Rogue AP = any unauthorized AP on the network. Evil twin = a rogue AP impersonating a legit SSID to lure victims.' },
-  { id: 'fc-8021x', domain: '4.0', topic: 'Authentication', front: 'What does 802.1X provide?', back: 'Port-based network access control. A device must authenticate (usually via RADIUS) before the switch port lets it on.' },
-
-  // ---- Troubleshooting ----
-  { id: 'fc-method', domain: '5.0', topic: 'Methodology', front: 'CompTIA’s 7 troubleshooting steps in order?', back: '1) Identify the problem 2) Theory of probable cause 3) Test the theory 4) Plan of action 5) Implement 6) Verify full functionality 7) Document.' },
-  { id: 'fc-tool-ping', domain: '5.0', topic: 'Tools', conceptId: 'icmp', front: 'ping vs traceroute?', back: 'ping = is it reachable + round-trip time (ICMP). traceroute/tracert = every hop along the path and where delay starts.' },
-  { id: 'fc-tool-ipconfig', domain: '5.0', topic: 'Tools', front: 'ipconfig vs ifconfig/ip?', back: 'ipconfig = Windows; ifconfig (older) / ip a (modern) = Linux/macOS. Show interface IP/MAC/gateway config.' },
-  { id: 'fc-loopback', domain: '5.0', topic: 'Tools', conceptId: 'icmp', front: 'What is 127.0.0.1?', back: 'The loopback address: pings your own TCP/IP stack. If it fails, the problem is local to the machine.' },
-  { id: 'fc-duplex', domain: '5.0', topic: 'Common issues', front: 'Symptom of a duplex mismatch?', back: 'Slow link with late collisions + CRC errors. One side full-duplex, other half. Fix: set both ends the same (auto/auto).' },
-
-  // ---- extra high-yield (added from N10-009 exam research) ----
-  { id: 'fc-port-radius', domain: '4.0', topic: 'Ports', front: 'RADIUS & Kerberos: ports?', back: 'RADIUS UDP 1812/1813 (auth/accounting). Kerberos 88. Both used to authenticate users centrally.' },
-  { id: 'fc-conf-idsips', domain: '4.0', topic: 'Confusion pairs', conceptId: 'firewall', front: 'IDS vs IPS?', back: 'IDS detects and alerts only (out of band). IPS sits inline and actively blocks. Prevention = blocks; Detection = just warns.' },
-  { id: 'fc-conf-cast', domain: '1.0', topic: 'Confusion pairs', conceptId: 'ip', front: 'Unicast vs Multicast vs Broadcast?', back: 'Unicast = one-to-one. Multicast = one-to-many (subscribed group). Broadcast = one-to-all on the subnet. Anycast = one-to-nearest.' },
-  { id: 'fc-conf-vlansubnet', domain: '2.0', topic: 'Confusion pairs', conceptId: 'switch', front: 'VLAN vs Subnet?', back: 'VLAN = Layer 2 broadcast-domain segmentation (on the switch). Subnet = Layer 3 IP range. Usually map 1:1, but they live at different layers.' },
-  { id: 'fc-conf-duplex2', domain: '2.0', topic: 'Confusion pairs', front: 'Half-duplex vs Full-duplex?', back: 'Half = send OR receive at a time (walkie-talkie). Full = send AND receive at once (phone call). Mismatch = errors and slowness.' },
-  { id: 'fc-wpa', domain: '4.0', topic: 'Wireless security', front: 'WPA2 vs WPA3, Personal vs Enterprise?', back: 'WPA3 is newer/stronger (SAE replaces the weak PSK handshake). Personal = one shared key (PSK). Enterprise = 802.1X + RADIUS, per-user logins.' },
-  { id: 'fc-sdn', domain: '1.0', topic: 'Modern networks', front: 'What is SDN (and SD-WAN)?', back: 'Software-Defined Networking splits the control plane (decisions) from the data plane (forwarding) for central, programmable control. SD-WAN applies that idea to manage WAN links smartly.' },
-  { id: 'fc-zerotrust', domain: '4.0', topic: 'Modern networks', front: 'What is Zero Trust?', back: '"Never trust, always verify." No device/user is trusted just for being inside the network. Every request is authenticated and authorized. New emphasis in N10-009.' },
-  { id: 'fc-conf-sftpftps', domain: '4.0', topic: 'Confusion pairs', front: 'SFTP vs FTPS?', back: 'SFTP = file transfer over SSH (port 22), one protocol. FTPS = old FTP wrapped in TLS (ports 989/990). Both secure, totally different under the hood.' },
+  // ---- 5.0 Security Program Management ----
+  { id: 'fc-risk-strats', domain: '5.0', topic: 'risk-management', front: 'The four risk strategies?', back: 'Mitigate (reduce it), Transfer (insure or outsource it), Avoid (stop doing the activity), Accept (document and live with it). Acceptance is a real decision, not an absence of one.' },
+  { id: 'fc-quant-qual', domain: '5.0', topic: 'risk-management', front: 'Quantitative vs qualitative risk analysis?', back: 'Quantitative puts dollar figures on it: SLE, ARO, ALE. Qualitative uses judgement scales like high, medium, low, and a heat map. Quantitative is harder to source good numbers for.' },
+  { id: 'fc-bia', domain: '5.0', topic: 'risk-management', front: 'What does a Business Impact Analysis produce?', back: 'It identifies critical processes and sets RTO and RPO for each. It is the input to the disaster recovery plan, not the plan itself.' },
+  { id: 'fc-agreements', domain: '5.0', topic: 'third-party-risk', front: 'SLA vs MOU vs MSA vs BPA vs NDA?', back: 'SLA sets measurable service targets. MOU states intent, usually non-binding. MSA is the master terms that individual work orders hang off. BPA governs a business partnership. NDA covers confidentiality.' },
+  { id: 'fc-data-roles', domain: '5.0', topic: 'governance', front: 'Data owner vs custodian vs controller vs processor?', back: 'Owner is the accountable business leader. Custodian is the technical caretaker who runs the storage and backups. Controller decides why and how data is processed. Processor acts on the controller\'s instructions.' },
+  { id: 'fc-pentest-types', domain: '5.0', topic: 'audits-pentest', front: 'Known, partially known, and unknown environment testing?', back: 'The current names for white box, gray box, and black box. Unknown environment tests are the most realistic and take the longest, because the tester does reconnaissance from scratch.' },
 ];

@@ -40,7 +40,7 @@ export function shuffleAllChoices<T extends Answerable>(items: readonly T[]): T[
 
 // -------------------------------------------------------------- fresh draws
 
-const seenKey = (bankKey: string) => `netlab.seen.${bankKey}`;
+const seenKey = (bankKey: string) => `seclab.seen.${bankKey}`;
 
 function readSeen(bankKey: string): Set<string> {
   try {

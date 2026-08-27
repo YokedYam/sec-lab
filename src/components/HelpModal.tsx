@@ -1,77 +1,68 @@
+import { EXAM } from '../study';
+
 export function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2>How this lab works</h2>
+          <h2>How to use this</h2>
           <button className="btn" onClick={onClose}>
             ✕ Close
           </button>
         </div>
+
         <p>
-          A tiny Cisco Packet Tracer. Place devices, cable them together, then ping and watch the
-          packet hop the path while the event log narrates what every device is doing. Scroll to
-          zoom, drag the background to pan.
+          Security+ rarely asks "what is X". It asks you to pick X over a neighbour that sounds
+          almost identical, under a clock. Everything here is built around that, so it is drills
+          and scenarios rather than a textbook with a quiz stapled on.
         </p>
-        <p>
-          <b>Two modes:</b> the <b>Build</b> tab is the free sandbox below. The <b>Learn</b> tab
-          plays guided demos of all 21 concepts from the networking chain. Ethernet to load
-          balancer: each ending with a “Try it yourself” hands-on task.
-        </p>
+
+        <h3>Where to start</h3>
         <ol>
           <li>
-            <b>Place</b>: pick a device in the left bar, click the canvas to drop it.
+            <b>Drills</b>, specifically <b>Confusion Pairs</b> on Mixed. It is the fastest way to
+            find out which terms you only half know. Ten minutes tells you a lot.
           </li>
           <li>
-            <b>Cable</b>: click two devices to connect them. Hosts have one NIC; use a switch to
-            fan out.
+            <b>Quiz</b> on Easy to warm up definitions, then Medium for the scenario wording the
+            real exam uses.
           </li>
           <li>
-            <b>Inspect</b>: Select tool, click a device: MAC, IP, subnet, gateway. IPs are
-            auto-assigned per LAN (pretend DHCP). Glowing bubbles show each subnet.
+            <b>PBQs</b> once the vocabulary is solid. They come first on the real exam, they are
+            worth more than a multiple choice item, and they eat your clock.
           </li>
           <li>
-            <b>Ping</b>: click source, then destination. Same subnet goes straight through the
-            switch; different subnets must use the default gateway (a router).
+            <b>Exam Sim</b> when you are close. Timed, no backtracking, scored by domain.
           </li>
         </ol>
-        <h3>Try these</h3>
-        <ol>
-          <li>
-            <b>Ping across networks:</b> on the demo, ping Laptop-1 → Server-1. Read the log: gateway
-            decision, router hop, firewall inspection.
-          </li>
-          <li>
-            <b>Break it:</b> select Firewall-1, check “Block ICMP”, ping again: watch the packet die
-            at the wall.
-          </li>
-          <li>
-            <b>Build your own:</b> Clear the canvas. Two laptops + a switch = one LAN (ping works
-            with no router!). Add a second LAN and join them with a router.
-          </li>
-        </ol>
-        <h3>Cheat sheet</h3>
-        <ul className="gloss">
-          <li>
-            <b>MAC address</b>: burned-in hardware ID; only used inside the local network.
-          </li>
-          <li>
-            <b>IP address</b>: logical address that can cross networks.
-          </li>
-          <li>
-            <b>Switch (L2)</b>: forwards frames by MAC within one LAN; has no IP.
-          </li>
-          <li>
-            <b>Router (L3)</b>: joins networks and forwards packets by IP.
-          </li>
-          <li>
-            <b>Default gateway</b>: the router IP your device uses when the target is off-subnet.
-          </li>
-          <li>
-            <b>Firewall</b>: allows or blocks traffic by rule (here: an ICMP toggle).
-          </li>
-        </ul>
-        <p className="muted">Esc returns to the Select tool at any time.</p>
+
+        <h3>When you get something wrong</h3>
+        <p>
+          You get the reason, then a <b>Review the topic</b> button. That opens a card with the
+          one-line definition, the specific trap the exam is fishing for, and a link straight into
+          Professor Messer's free lecture for that objective. He is the reason a lot of people
+          pass this exam.
+        </p>
+
+        <h3>Keyboard</h3>
+        <p>
+          In the quiz, <b>1</b> to <b>4</b> pick an answer and <b>Enter</b> moves on.{' '}
+          <b>Escape</b> closes the topic card. Every screen has its own link, so you can bookmark
+          a drill and jump straight back to it.
+        </p>
+
+        <h3>The fine print</h3>
+        <p>
+          This covers <b>{EXAM.code}</b>, the current version of the exam. Nothing here needs an
+          account and nothing is stored on a server. Your progress lives in this browser only, so
+          it does not follow you to another device.
+        </p>
+        <p>
+          The exam simulation's pass line is a raw percentage. The real exam scores{' '}
+          {EXAM.scaledPass} out of {EXAM.scaledMax} on a scale that is not a percentage, so no
+          practice tool can predict your actual scaled score. Use it to find weak domains, not to
+          decide whether you are ready.
+        </p>
       </div>
     </div>
   );

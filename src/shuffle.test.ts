@@ -40,19 +40,23 @@ describe('choice shuffling', () => {
     }
   });
 
-  it('flattens the real banks, which lean hard on one slot as written', () => {
+  it('flattens the real banks and never loses the correct answer', () => {
     for (const bank of [EXAM_BANK, EASY_QUIZ, MEDIUM_QUIZ]) {
       const counts = [0, 0, 0, 0, 0];
-      for (const item of shuffleAllChoices(bank)) {
-        expect(item.choices[item.answer]).toBe(bank.find((b) => b.id === item.id)!.choices[
-          bank.find((b) => b.id === item.id)!.answer
-        ]);
-        counts[item.answer]++;
+      // One pass over a small bank is pure coin-flip noise: a 12 question bank
+      // can legitimately land 6 answers in the same slot. So average over many
+      // shuffles, which is what actually tests the shuffle rather than luck.
+      const runs = 200;
+      for (let r = 0; r < runs; r++) {
+        for (const item of shuffleAllChoices(bank)) {
+          const source = bank.find((b) => b.id === item.id)!;
+          // The correct answer must survive the permutation intact.
+          expect(item.choices[item.answer]).toBe(source.choices[source.answer]);
+          counts[item.answer]++;
+        }
       }
-      // No single slot should hold more than 45% once shuffled. The raw banks
-      // were at 65% and 75%.
-      const worst = Math.max(...counts) / bank.length;
-      expect(worst).toBeLessThan(0.45);
+      const worst = Math.max(...counts) / (bank.length * runs);
+      expect(worst).toBeLessThan(0.35);
     }
   });
 });

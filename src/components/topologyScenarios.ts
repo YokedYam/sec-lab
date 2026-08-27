@@ -19,7 +19,7 @@ export const OFFICE: TopologyScenario = {
     { id: 'server', label: 'Server', short: 'SRV', detail: 'internal services', glyph: 'server' },
   ],
   zones: [
-    { id: 'internet', label: 'Internet', x: 4, y: 6, w: 12, h: 15, tint: '#f8fafc', circle: true, icon: 'internet' },
+    { id: 'internet', label: 'Internet', x: 4, y: 6, w: 12, h: 15, tint: '#f8f6f7', circle: true, icon: 'internet' },
     { id: 'telco', label: 'Telco cage', x: 6.5, y: 39, w: 15, h: 34, tint: '#fef3c7', dashed: true },
     { id: 'mdf', label: 'Building A MDF', x: 22, y: 39, w: 15.5, h: 34, tint: 'rgba(226, 232, 240, 0.7)', dashed: true },
     { id: 'exec', label: 'Floor 2: Executive offices', x: 37, y: 6, w: 56, h: 40, tint: 'rgba(239, 246, 255, 0.72)' },
@@ -174,7 +174,7 @@ export const DMZ: TopologyScenario = {
     { id: 'db', label: 'Database server', short: 'DB', detail: 'sensitive customer data', glyph: 'server' },
   ],
   zones: [
-    { id: 'internet', label: 'Internet', x: 5, y: 5, w: 13, h: 16, tint: '#f8fafc', circle: true, icon: 'internet' },
+    { id: 'internet', label: 'Internet', x: 5, y: 5, w: 13, h: 16, tint: '#f8f6f7', circle: true, icon: 'internet' },
     { id: 'dmz', label: 'Screened subnet', x: 18, y: 31, w: 74, h: 22, tint: '#fef3c7', dashed: true },
     { id: 'lan', label: 'Internal LAN (trusted)', x: 18, y: 67, w: 56, h: 24, tint: 'rgba(220, 252, 231, 0.74)', labelRight: true },
   ],

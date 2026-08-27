@@ -1,5 +1,5 @@
 import type { QuizQuestion } from './quizData';
-import type { Pbq, MatchPbq, CategorizePbq, OrderPbq, SubnetPbq } from './pbqData';
+import type { Pbq, MatchPbq, CategorizePbq, OrderPbq } from './pbqData';
 
 // Client for the lab's /api/generate Azure Function (same Azure OpenAI backend
 // pattern as the AZ-305 lab). Generation is strictly user-triggered: these
@@ -74,9 +74,8 @@ export async function generateSimilarQuestion(
       id: uid('ai-q'),
       domain: source.domain,
       difficulty: source.difficulty ?? 'medium',
-      topic: typeof raw.topic === 'string' && raw.topic ? raw.topic : source.topic,
-      conceptId: source.conceptId,
-      resourceLabel: source.resourceLabel,
+      topic: source.topic,
+      objective: source.objective,
       question: raw.question,
       choices: raw.choices as string[],
       answer: raw.answer,
@@ -100,34 +99,8 @@ export async function explainMissedExamQuestion(source: {
   return { ok: true, value: res.value.explanation.trim() };
 }
 
-// Subnet PBQs don't need a model: the grading is computed from ip + cidr, so a
-// fresh one is just fresh numbers. Instant, free, and never wrong.
-function randomSubnetPbq(source: SubnetPbq): SubnetPbq {
-  const bases = [
-    () => `10.${rand(0, 255)}.${rand(0, 255)}.${rand(1, 254)}`,
-    () => `172.${rand(16, 31)}.${rand(0, 255)}.${rand(1, 254)}`,
-    () => `192.168.${rand(0, 255)}.${rand(1, 254)}`,
-  ];
-  const ip = bases[rand(0, bases.length - 1)]();
-  let cidr = rand(22, 29);
-  if (cidr === source.cidr) cidr = cidr === 29 ? 28 : cidr + 1;
-  return {
-    ...source,
-    id: uid('ai-pbq'),
-    title: `Subnet drill: ${ip}/${cidr}`,
-    scenario: `A new VLAN was carved out and a host landed on ${ip}/${cidr}. Work out the addressing facts for its subnet.`,
-    ip,
-    cidr,
-    ai: true,
-  };
-}
-const rand = (lo: number, hi: number) => lo + Math.floor(Math.random() * (hi - lo + 1));
 
 export async function generateSimilarPbq(source: Pbq): Promise<AiResult<Pbq>> {
-  if (source.kind === 'subnet') {
-    return { ok: true, value: randomSubnetPbq(source) };
-  }
-
   const res = await post({ action: 'pbq', source });
   if (!res.ok) return res;
   const raw = res.value.pbq as Record<string, unknown> | undefined;
@@ -138,7 +111,7 @@ export async function generateSimilarPbq(source: Pbq): Promise<AiResult<Pbq>> {
   const base = {
     id: uid('ai-pbq'),
     domain: source.domain,
-    resources: source.resources,
+    topics: source.topics,
     title: String(raw.title || source.title),
     scenario: String(raw.scenario || ''),
     instruction: String(raw.instruction || ''),

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // Phones get the focused, touch-first study layout; tablets and up keep the full
-// desktop shell (the Packet Tracer canvas, guided missions, three-pane lab).
+// desktop shell (the diagram placement PBQs, which need room to drag).
 // 720px is the line where the canvas and the wide study grids stop fitting.
 export const MOBILE_QUERY = '(max-width: 720px)';
 

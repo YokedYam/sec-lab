@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const ACTIVE_KEY = 'netlab.sessionTimer.active';
+const ACTIVE_KEY = 'seclab.sessionTimer.active';
 
 function fmt(ms: number): string {
   const total = Math.floor(ms / 1000);

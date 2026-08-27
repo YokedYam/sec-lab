@@ -3,7 +3,7 @@ import { FLASHCARDS } from '../flashcardData';
 import type { Flashcard } from '../flashcardData';
 import { DOMAINS, domainName } from '../study';
 import type { DomainId } from '../study';
-import { conceptById } from '../concepts';
+import { topicById } from '../topics';
 
 type Filter = DomainId | 'all';
 
@@ -118,8 +118,8 @@ export function Flashcards({ onResource }: { onResource: (conceptId: string) => 
   }
 
   if (!card) return null;
-  const linked = card.conceptId ? conceptById(card.conceptId) : null;
-  const accent = DOMAINS.find((d) => d.id === card.domain)?.color ?? '#3b82f6';
+  const linked = topicById(card.topic);
+  const accent = DOMAINS.find((d) => d.id === card.domain)?.color ?? '#c7102e';
 
   return (
     <div className="study study-cards">
@@ -166,10 +166,10 @@ export function Flashcards({ onResource }: { onResource: (conceptId: string) => 
                   className="fc-link"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onResource(card.conceptId!);
+                    onResource(card.topic);
                   }}
                 >
-                  Watch the {linked.title} demo →
+                  More on {linked.name} →
                 </button>
               )}
             </div>

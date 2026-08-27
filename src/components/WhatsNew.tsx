@@ -1,7 +1,7 @@
 import { CHANGE_LABELS, changelog, CURRENT_VERSION } from '../changelog';
 import type { Change, ChangeType } from '../changelog';
 
-const ORDER: ChangeType[] = ['added', 'changed', 'fixed', 'infra'];
+const ORDER: ChangeType[] = ['added', 'changed', 'removed', 'fixed', 'infra'];
 
 function groupByType(changes: Change[]) {
   return ORDER.map((type) => ({
@@ -30,7 +30,7 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p className="wn-intro">
-          Release history for Net+ Visual Lab, newest first. You are studying on{' '}
+          Release history, newest first. You are studying on{' '}
           <b>{CURRENT_VERSION.display}</b>.
         </p>
 

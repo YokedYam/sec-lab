@@ -1,133 +1,102 @@
-# Net+ Visual Lab
+# Sec+ Lab
 
-An all-in-one, beginner-friendly CompTIA Network+ (N10-009) study hub built around a tiny,
-dark-mode Cisco Packet Tracer. Place devices, cable them together, and ping: a glowing packet
-hops the path while the event log narrates what every switch, router, and firewall is doing.
-Then walk the OSI model layer by layer, run a troubleshooting scenario, quiz yourself, drill
-flashcards, race a matching game, and work performance-based questions, all in the browser.
+A free, browser-based CompTIA Security+ (SY0-701) study tool. No account, no backend, nothing
+stored on a server. Everything grades in the browser.
 
-Plain language, real-world analogies, and resource jumps throughout so non-technical people can
-ease in. Visuals inspired by Tech With Diego's "Every Networking Concept Explained."
+**Live:** not deployed yet
+**Built on:** the engine from [net-lab](https://github.com/YokedYam/net-lab), rebuilt for Security+
 
-A session timer in the top right tracks how long you have studied (start it when you sit down;
-it resets on a fresh visit), the top tabs hide away when you want a cleaner screen, and the
-whole layout scales from a wide Mac display down to a phone.
+## Why this exists
 
-**Live:** https://black-plant-0cfd8ca10.7.azurestaticapps.net
+Security+ rarely asks "what is X". It asks you to pick X over a neighbour that sounds nearly
+identical, under a clock. NAC or DLP. RTO or RPO. Spraying or stuffing. So this is not a
+textbook with a quiz stapled on. It is drills built around the specific ways the exam tries to
+catch you.
 
-## Modes
+## What is in it
 
-- **Guided** missions are the hand-holding path: short, hands-on walkthroughs that teach an
-  idea, then make you do it on the real canvas. The screen dims to a light wash (not a blackout),
-  a coach bubble points at the exact control you need, and the step only advances once you have
-  actually done it (the app checks live network state, not a "Next" click). Each passed check
-  fires a green celebration. Ten missions, rising in difficulty, grouped by category on the home
-  screen:
-  - **Fundamentals**: *Build your first network* (place, cable, ping) and *Configure IP
-    addresses by hand* (static IP/mask/gateway, then break it on purpose and fix it).
-  - **Subnetting**: *Reading the subnet mask*: two hosts that talk on a /24, then the same two
-    hosts cut off from each other the instant you tighten the mask to /26. The mask, not the
-    cable, defines the subnet.
-  - **Topology & Routing**: *Topologies and redundancy* (build a star, find its single point of
-    failure, add a redundant link, meet STP) and *Routing between two subnets* (a router joining
-    two /24s, the default gateway, a cross-subnet ping).
-  - **Protocols**: *Ports and protocols*, *DHCP: how a device gets an IP*, *DNS: turning a name
-    into an IP*, *The TCP three-way handshake* (an animated SYN / SYN-ACK / ACK walkthrough, the
-    data transfer, and the four-way FIN close), and *TLS: how HTTPS gets encrypted*.
-- **OSI Model** walks all seven layers as two side-by-side towers, a sender and a receiver. Hit
-  play and a packet travels down the sender's stack, picking up a header at each layer
-  (encapsulation: Data, then a port, then an IP, then a MAC and trailer, then bits), crosses the
-  wire, and climbs the receiver's stack shedding each header (de-encapsulation) until it is plain
-  data again. Step forward and back at your own pace, see how the seven OSI layers fold into the
-  four TCP/IP groups, learn the classic mnemonics, and jump straight to the matching PBQs to
-  practice it.
-- **Troubleshoot** runs the official CompTIA seven-step methodology (identify, theory, test,
-  plan, implement, verify, document) as a clickable scenario, alongside a quick reference for the
-  eight CLI tools you are tested on (ping, ipconfig/ip, nslookup/dig, traceroute/tracert, arp,
-  and friends) plus a simulated traceroute and ARP table so you can read real output.
-- **Visual Lab** has two sub-modes:
-  - **Build** is a free sandbox: place, cable, inspect, and ping. Scroll to zoom, drag the
-    background to pan.
-  - **Learn** plays guided demos of all 21 concepts from the networking chain (Ethernet, MAC,
-    Switch, IP, DHCP, Subnet, Router, Gateway, Routes, OSPF, BGP, ICMP, TCP, UDP, Ports,
-    Firewall, TLS, VPN, DNS, HTTP, Load balancer). Each demo runs a scripted topology with
-    narration plus on-canvas callouts that point things out as they happen, and ends with a
-    "Try it yourself" task. Deep-linkable: `?c=ospf`.
-- **Quiz** now has two banks: Easy for vocab, definitions, true-or-false checks, and quick concept
-  recall, then Medium for the existing scenario-style "best answer" practice. Get one wrong and it
-  points you to the matching Learn demo so you can fix the gap, then keep going.
-- **Flashcards** are 67 pre-made cards focused on the highest-yield and most commonly confused
-  topics, with 3D flip, self-rating, and a link to the related demo.
-- **Match** is a Quizlet-style timed matching game across 5 curated sets (Ports, OSI layers,
-  Protocols, Tools, Addressing) plus a mixed set, 45 pairs in all. Tap a term, tap its match, and
-  the board clears as you go. It times each round and tracks your misses, so you can race your own
-  best run. Every pair mirrors the flashcards, so the two modes reinforce each other.
-- **PBQs** are 19 performance-based questions grouped by exam domain (1.0 through 5.0) so the
-  screen stays uncrowded, in six exam-like formats: match (port to protocol), categorize (sort
-  devices or terms into buckets), subnet (calculate addressing), order (sequence troubleshooting
-  steps), recall (fill in the key facts), and teach-back (explain it in your own words). Each is
-  graded deterministically in the browser with per-item feedback, a generated insight on submit,
-  and resource links.
+**Drills.** The four things you either know cold or you do not.
 
-## AI practice (button-triggered, never automatic)
+- **Confusion Pairs.** One scenario cue at a time, and you pick which of the confusable terms it
+  points at. Mixed mode hides which pair you are even looking at, which is how the real exam
+  works. Every set carries a "tell": the one sentence that separates the terms.
+- **The Control Grid.** Objective 1.1, four categories crossed with six functions. You place both
+  axes on every control, because learning one and guessing the other is how people lose these.
+- **Secure Protocol Swaps.** Type the replacement protocol and its port from memory. No options
+  to recognize. Telnet 23 to SSH 22, LDAP 389 to LDAPS 636, and the ones where the port does not
+  change at all.
+- **Risk Math.** SLE, ARO and ALE with numbers generated fresh each round, so there is nothing to
+  memorize past the formulas.
 
-Miss a question or just want more reps? Two buttons, by design only when you ask:
+**Practice Quiz** (easy definitions, medium scenarios), **Flashcards**, **Match**, a
+**PBQ** section grouped by what you actually do in each one, and a timed **Exam Sim** scored by
+domain.
 
-- **Generate a similar question** (Quiz): writes one fresh question on the same topic at the same difficulty, queued up next with an "AI generated" badge.
-- **Generate a similar PBQ** (PBQs, after grading): writes a fresh PBQ of the same kind. Subnet drills don't even need the model; the app rolls new numbers locally, instantly.
-
-The generator is an Azure Function (`api/generate/`) proxying my Azure OpenAI deployment over the v1 Responses API, with per-minute, per-IP-daily, and global-daily rate limits so the budget stays at pennies. Generated items are validated server-side and client-side against the exact data shapes the app grades with, so a malformed generation can never reach the screen. No keys in this repo; they live in Static Web Apps application settings.
+Miss anything anywhere and you get a topic card: the one-line definition, the specific trap the
+exam is fishing for, and a direct link into Professor Messer's lecture for that objective.
 
 ## Run it
 
 ```sh
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm test           # Vitest, must stay green
+npm run build      # tsc strict + vite, this is the gate
+npm run deploy     # ships dist/ to Azure Static Web Apps (needs `az login`)
 ```
 
-Open http://localhost:5173
+Pushing to GitHub does not deploy. The live site only updates via `npm run deploy`.
 
-## Test it
+## How it is put together
 
-```sh
-npm test          # run the suite once (Vitest)
-npm run test:watch
-```
+React 19 + TypeScript + Vite, hand-rolled SVG, no backend except one Azure Function for the
+optional "explain this" and "generate a similar question" buttons. Those are strictly
+user-triggered; nothing calls the model on its own.
 
-Coverage includes the subnet and IP math (`study.test.ts`) plus content integrity for the quiz,
-flashcards, PBQs, OSI data, troubleshooting steps, and matching sets (`content.test.ts`): valid
-answer indices, every resource link points to a real demo, PBQ answers are internally consistent,
-and a regression guard that keeps em dashes out of all user-facing copy.
+### Content lives in data files, not components
 
-## Deploy
+| File | Holds |
+| --- | --- |
+| `src/study.ts` | Domains and weights, the `EXAM` block, risk math, topic ids |
+| `src/topics.ts` | One card per topic: definition, the trap, objective number |
+| `src/lectureResources.ts` | All 120 Professor Messer SY0-701 videos, scraped from his course index |
+| `src/confusionData.ts` | Confusion Pairs sets, terms, cues, tells |
+| `src/controlsData.ts` | The 1.1 control grid and its examples |
+| `src/protocolDrillData.ts` | Insecure to secure protocol pairs, plus standalone ports |
+| `src/quizData.ts` | Easy and medium practice banks |
+| `src/examData.ts` | The exam simulation bank |
+| `src/flashcardData.ts`, `src/matchData.ts`, `src/pbqData.ts` | The rest |
 
-```sh
-npm run deploy   # builds + pushes dist/ to Azure Static Web Apps (needs az login)
-```
+Adding content means editing a data file. You should almost never need to touch a component to
+add a question, a pair, or a control.
 
-## What it teaches (CompTIA Network+ N10-009)
+### Theming
 
-Content spans all five exam domains (Networking Concepts, Network Implementation, Network
-Operations, Network Security, Network Troubleshooting). Highlights from the Visual Lab:
+The whole palette is CSS custom properties in one `:root` block at the top of `src/styles.css`.
+The accent ramp is anchored on `#c7102e`, sampled from an official CompTIA PDF rather than
+eyeballed. Green, amber and coral are deliberately **not** tokens: they carry fixed meaning
+(correct, warning, wrong) and must not drift when the theme changes.
 
-- **MAC vs IP:** every device gets a MAC; only Layer 3 capable devices get IPs
-- **Switches are Layer 2:** no IP, forward frames by MAC table, one LAN only
-- **Routers join networks:** each LAN bubble gets its own /24; the router owns `.1` (default gateway)
-- **Manual addressing:** flip any host from Auto (DHCP) to Static and type its IP, subnet mask
-  (dotted or CIDR), and default gateway by hand. The ping engine is config-aware, so a too-wide
-  mask, a missing gateway, a duplicate IP, or two hosts on one wire in different subnets each
-  produce the real, specific failure instead of silently working
-- **Subnets are visual:** glowing colored bubbles drawn live around each Layer 2 segment
-- **Same-subnet vs cross-subnet pings:** direct frame vs "send to the default gateway"
-- **Firewalls:** toggle "Block ICMP" on a firewall and watch the ping die mid-path
-- **Hosts have one NIC:** try to cable a laptop twice and the app explains why you need a switch
+### Switching to SY0-801
 
-## Stack
+When the new objectives land: update the `EXAM` block and `DOMAINS` in `src/study.ts`, re-scrape
+Messer's new course index into `src/lectureResources.ts`, and retag questions. The components do
+not hardcode a version, a question count, or a video URL.
 
-React 19 + TypeScript + Vite, hand-rolled SVG (no diagram library). No backend, no state outside
-the browser tab. Tested with Vitest.
+## House rules
 
-## Credit
+1. **Human voice.** Write like a smart friend explaining over coffee. Contractions. Short, varied
+   sentences. Plain words over jargon.
+2. **No em dashes. Anywhere.** A test scans every content file and fails the build.
+3. **De-personalized.** This is a public site. No names, jobs, schools, or homelabs in the
+   content. Keep examples generic.
+4. **Accuracy first.** Ground every security fact in reality. Foundational concepts are safe from
+   memory; anything version-specific or evolving needs checking. Never invent a port number, a key
+   size, or an objective number.
+5. **Verify in a browser before calling it done.** Playwright catches the layout problems that
+   typecheck cannot.
 
-Visual style inspired by [Every Networking Concept Explained](https://youtu.be/bdeV_TjNfFA)
-by [Tech With Diego](https://www.youtube.com/@diegoarias-tech). Go watch the original.
+## Definition of done
+
+`npm run build` clean, `npm test` green, no em dashes, human voice, de-personalized, and a
+screenshot that confirms the screen actually looks right. `npm run deploy` only when asked.

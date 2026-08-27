@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { DeviceGlyph, ToolGlyph } from '../icons';
-import type { DeviceType } from '../model';
+import type { DeviceType } from '../icons';
 
 // Reusable engine for "place the devices on the diagram" PBQs. Everything that
 // changes between scenarios (devices, zones, slots, endpoints, cables, terminal

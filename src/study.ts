@@ -1,100 +1,192 @@
-// Shared types + helpers for the study modes (Quiz, Flashcards, PBQ).
-// Concept ids below match the Learn-mode demo ids in concepts.ts, so any card,
-// question, or PBQ can deep-link a learner straight to the matching animation.
+// Shared types + helpers for the study modes (Quiz, Flashcards, Drills, PBQ).
+// Topic ids below match the explainer cards in topics.ts, so any card, question,
+// or PBQ can deep-link a learner straight to the write-up and its lecture video.
 
-export type ConceptId =
-  | 'ethernet'
-  | 'mac'
-  | 'switch'
-  | 'ip'
-  | 'dhcp'
-  | 'subnet'
-  | 'router'
-  | 'gateway'
-  | 'routes'
-  | 'ospf'
-  | 'bgp'
-  | 'icmp'
-  | 'tcp'
-  | 'udp'
-  | 'ports'
-  | 'firewall'
-  | 'tls'
-  | 'vpn'
-  | 'dns'
-  | 'http'
-  | 'loadbalancer';
+export type TopicId =
+  // 1.0 General Security Concepts
+  | 'control-types'
+  | 'cia-triad'
+  | 'aaa'
+  | 'zero-trust'
+  | 'change-management'
+  | 'pki'
+  | 'symmetric-asymmetric'
+  | 'hashing'
+  | 'digital-signatures'
+  | 'obfuscation'
+  // 2.0 Threats, Vulnerabilities, and Mitigations
+  | 'threat-actors'
+  | 'social-engineering'
+  | 'malware'
+  | 'password-attacks'
+  | 'web-attacks'
+  | 'wireless-attacks'
+  | 'network-attacks'
+  | 'vulnerability-types'
+  | 'mitigations'
+  // 3.0 Security Architecture
+  | 'cloud-models'
+  | 'security-zones'
+  | 'firewalls'
+  | 'ids-ips'
+  | 'vpn-tunneling'
+  | 'data-states'
+  | 'data-protection'
+  | 'resilience'
+  | 'backups'
+  // 4.0 Security Operations
+  | 'hardening'
+  | 'vulnerability-management'
+  | 'siem-soar'
+  | 'email-security'
+  | 'endpoint-security'
+  | 'access-control-models'
+  | 'authentication'
+  | 'federation-sso'
+  | 'incident-response'
+  | 'forensics'
+  | 'secure-protocols'
+  // 5.0 Security Program Management
+  | 'governance'
+  | 'risk-management'
+  | 'third-party-risk'
+  | 'compliance-privacy'
+  | 'audits-pentest'
+  | 'security-awareness';
 
 export type DomainId = '1.0' | '2.0' | '3.0' | '4.0' | '5.0';
 
 export interface DomainMeta {
   id: DomainId;
   name: string;
+  short: string;
   weight: number; // exam weight %
   color: string;
 }
 
-// N10-009 domain weights (CompTIA, exam released June 2024).
+// SY0-701 domain weights (CompTIA, exam released November 2023).
+// SY0-801 is expected around late 2026 and will renumber these. When it lands,
+// change this table and the domain tag on each question, not the components.
 export const DOMAINS: DomainMeta[] = [
-  { id: '1.0', name: 'Networking Concepts', weight: 23, color: '#3b82f6' },
-  { id: '2.0', name: 'Network Implementation', weight: 20, color: '#8b5cf6' },
-  { id: '3.0', name: 'Network Operations', weight: 19, color: '#14b8a6' },
-  { id: '4.0', name: 'Network Security', weight: 14, color: '#fb923c' },
-  { id: '5.0', name: 'Network Troubleshooting', weight: 24, color: '#f472b6' },
+  { id: '1.0', name: 'General Security Concepts', short: 'Concepts', weight: 12, color: '#e0566d' },
+  { id: '2.0', name: 'Threats, Vulnerabilities, and Mitigations', short: 'Threats', weight: 22, color: '#c7102e' },
+  { id: '3.0', name: 'Security Architecture', short: 'Architecture', weight: 18, color: '#f0883e' },
+  { id: '4.0', name: 'Security Operations', short: 'Operations', weight: 28, color: '#d94f8a' },
+  { id: '5.0', name: 'Security Program Management', short: 'Program', weight: 20, color: '#a06cd5' },
 ];
 
 export const domainName = (id: DomainId): string => DOMAINS.find((d) => d.id === id)?.name ?? id;
-export const domainColor = (id: DomainId): string => DOMAINS.find((d) => d.id === id)?.color ?? '#3b82f6';
+export const domainShort = (id: DomainId): string => DOMAINS.find((d) => d.id === id)?.short ?? id;
+export const domainColor = (id: DomainId): string =>
+  DOMAINS.find((d) => d.id === id)?.color ?? '#c7102e';
+export const domainWeight = (id: DomainId): number =>
+  DOMAINS.find((d) => d.id === id)?.weight ?? 0;
 
-// ---------- IPv4 / subnet math ----------
+// ---------- exam facts ----------
 
-const ipToInt = (ip: string): number =>
-  ip.split('.').reduce((acc, oct) => (acc << 8) + (parseInt(oct, 10) & 255), 0) >>> 0;
+// The real SY0-701: up to 90 questions in 90 minutes, scaled 100 to 900,
+// pass at 750. That scale is not a percentage, so a raw percent cannot be
+// converted into a scaled score. The sim reports raw correct answers and
+// treats roughly 83 percent as the pass line, and it says so on screen.
+export const EXAM = {
+  code: 'SY0-701',
+  questions: 90,
+  minutes: 90,
+  scaledPass: 750,
+  scaledMax: 900,
+  passRatio: 0.83,
+} as const;
 
-const intToIp = (n: number): string =>
-  [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+// ---------- risk math (replaces the Net+ subnet math) ----------
 
-export interface SubnetFacts {
-  mask: string;
-  network: string;
-  broadcast: string;
-  firstHost: string;
-  lastHost: string;
-  hostCount: number; // usable hosts
-  cidr: number;
+export interface RiskFacts {
+  av: number; // asset value
+  ef: number; // exposure factor, 0 to 1
+  aro: number; // annualized rate of occurrence
+  sle: number; // single loss expectancy
+  ale: number; // annualized loss expectancy
 }
 
-export type SubnetField = 'mask' | 'network' | 'broadcast' | 'firstHost' | 'lastHost' | 'hostCount';
-
-export function subnetFacts(ip: string, cidr: number): SubnetFacts {
-  const maskInt = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
-  const ipInt = ipToInt(ip);
-  const network = (ipInt & maskInt) >>> 0;
-  const broadcast = (network | (~maskInt >>> 0)) >>> 0;
-  const hostBits = 32 - cidr;
-  const usable = hostBits >= 2 ? Math.pow(2, hostBits) - 2 : 0;
-  return {
-    cidr,
-    mask: intToIp(maskInt),
-    network: intToIp(network),
-    broadcast: intToIp(broadcast),
-    firstHost: usable > 0 ? intToIp((network + 1) >>> 0) : 'n/a',
-    lastHost: usable > 0 ? intToIp((broadcast - 1) >>> 0) : 'n/a',
-    hostCount: usable,
-  };
+export function riskFacts(av: number, ef: number, aro: number): RiskFacts {
+  const sle = av * ef;
+  return { av, ef, aro, sle, ale: sle * aro };
 }
 
-// Loose compare so "192.168.1.0 " or extra spaces still match.
-export const sameIp = (a: string, b: string): boolean => a.trim() === b.trim();
-export const sameNum = (a: string, b: number): boolean => {
-  const n = parseInt(a.replace(/[, ]/g, ''), 10);
-  return !Number.isNaN(n) && n === b;
+export type RiskField = 'sle' | 'ale' | 'aro' | 'ef' | 'av';
+
+export const RISK_FORMULAS: { field: RiskField; label: string; formula: string; plain: string }[] = [
+  {
+    field: 'sle',
+    label: 'Single Loss Expectancy',
+    formula: 'SLE = AV x EF',
+    plain: 'What one incident costs you. Asset value times the slice of it you lose.',
+  },
+  {
+    field: 'ale',
+    label: 'Annualized Loss Expectancy',
+    formula: 'ALE = SLE x ARO',
+    plain: 'What a year of those incidents costs you. One incident times how often it happens.',
+  },
+  {
+    field: 'aro',
+    label: 'Annualized Rate of Occurrence',
+    formula: 'ARO = ALE / SLE',
+    plain: 'How many times a year you expect it. Once every four years is 0.25, not 4.',
+  },
+  {
+    field: 'ef',
+    label: 'Exposure Factor',
+    formula: 'EF = SLE / AV',
+    plain: 'The share of the asset that one incident destroys. A total loss is 1.0.',
+  },
+];
+
+// Recovery and reliability metrics. The exam tests these as a confusable set,
+// so they live together on purpose.
+export const RECOVERY_METRICS: { abbr: string; full: string; plain: string; trap: string }[] = [
+  {
+    abbr: 'RTO',
+    full: 'Recovery Time Objective',
+    plain: 'How long you are allowed to be down before it really hurts.',
+    trap: 'It is about the TIME to restore, not about how much data you lose.',
+  },
+  {
+    abbr: 'RPO',
+    full: 'Recovery Point Objective',
+    plain: 'How much data you can afford to lose, counting backwards from the outage.',
+    trap: 'It sets your backup frequency. Hourly backups means an RPO of one hour.',
+  },
+  {
+    abbr: 'MTTR',
+    full: 'Mean Time To Repair',
+    plain: 'The average time it actually takes to fix the thing once it breaks.',
+    trap: 'Measured, not chosen. RTO is the target you set, MTTR is the reality you observe.',
+  },
+  {
+    abbr: 'MTBF',
+    full: 'Mean Time Between Failures',
+    plain: 'The average run time between breakdowns on a system you repair.',
+    trap: 'MTBF is for things you fix. MTTF is for things you throw away and replace.',
+  },
+];
+
+// ---------- loose answer compare ----------
+
+export const norm = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+export const sameText = (a: string, b: string): boolean => norm(a) === norm(b);
+
+export const sameNum = (a: string, b: number, tolerance = 0.005): boolean => {
+  const n = parseFloat(a.replace(/[$, ]/g, ''));
+  if (Number.isNaN(n)) return false;
+  const scale = Math.max(1, Math.abs(b));
+  return Math.abs(n - b) <= tolerance * scale;
 };
 
-// CIDR → mask + usable host reference (for the subnet cheat card).
-export const CIDR_TABLE: { cidr: number; mask: string; hosts: number }[] = [
-  16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-].map((cidr) => {
-  const f = subnetFacts('0.0.0.0', cidr);
-  return { cidr, mask: f.mask, hosts: f.hostCount };
-});
+export const money = (n: number): string =>
+  '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });

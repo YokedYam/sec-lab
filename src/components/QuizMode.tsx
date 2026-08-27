@@ -4,7 +4,7 @@ import { drawFresh, shuffleAllChoices } from '../shuffle';
 import type { QuizDifficulty, QuizQuestion } from '../quizData';
 import { DOMAINS, domainName } from '../study';
 import type { DomainId } from '../study';
-import { conceptById } from '../concepts';
+import { topicById } from '../topics';
 import { generateSimilarQuestion } from '../ai';
 import { AcronymHelp, acronymsInText } from './AcronymHelp';
 import { ExamSim } from './ExamSim';
@@ -220,7 +220,7 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
   if (!q) return null;
 
   const accuracy = answered ? Math.round((correct / answered) * 100) : 0;
-  const linkedConcept = q.conceptId ? conceptById(q.conceptId) : null;
+  const linkedTopic = topicById(q.topic);
   const missedList = Object.entries(missed).sort((a, b) => b[1] - a[1]);
   const qDifficulty = q.difficulty ?? 'medium';
 
@@ -284,9 +284,9 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
               </div>
             )}
             <div className="qf-actions">
-              {!isRight && linkedConcept && (
-                <button className="big-btn ghost" onClick={() => onResource(q.conceptId!)}>
-                  Review: {q.resourceLabel ?? `${linkedConcept.title} demo`} →
+              {!isRight && linkedTopic && (
+                <button className="big-btn ghost" onClick={() => onResource(q.topic)}>
+                  Review: {linkedTopic.name} →
                 </button>
               )}
               <button className="big-btn ghost" onClick={genSimilar} disabled={genBusy}>

@@ -55,10 +55,10 @@ export interface Diagram {
 }
 
 const TONE: Record<NonNullable<DiagramZone['tone']>, { bg: string; border: string; text: string; dash: boolean }> = {
-  blue: { bg: '#e9f4fb', border: '#cde2ef', text: '#3c5165', dash: false },
+  blue: { bg: '#f8f6f6', border: '#e6dee0', text: '#5a474a', dash: false },
   sand: { bg: '#fdf7e0', border: '#c8b273', text: '#7e6d38', dash: true },
   green: { bg: '#eef8f1', border: '#c2e0cd', text: '#3d6349', dash: false },
-  plain: { bg: '#f4f7f9', border: '#dfe5ea', text: '#55606a', dash: false },
+  plain: { bg: '#f8f7f7', border: '#ebe7e8', text: '#645b5c', dash: false },
 };
 
 /** Device boxes in pixels for a canvas of the given size. Shared with the tests. */
@@ -148,7 +148,7 @@ export function ExamDiagram({
           aria-hidden="true"
         >
           {routed.map((r) => (
-            <path key={r.key} d={r.d} fill="none" stroke="#8ec9e8" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+            <path key={r.key} d={r.d} fill="none" stroke="#ea8c9a" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
           ))}
         </svg>
 

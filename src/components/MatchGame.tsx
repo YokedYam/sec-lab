@@ -61,7 +61,7 @@ function fmt(ms: number): string {
   return `${m}:${String(s).padStart(2, '0')}.${tenths}`;
 }
 
-const bestKey = (setId: string) => `netlab.match.best.${setId}`;
+const bestKey = (setId: string) => `seclab.match.best.${setId}`;
 
 const MIXED_POOL: MatchPair[] = MATCH_SETS.flatMap((s) => s.pairs);
 
@@ -83,7 +83,7 @@ export function MatchGame() {
     () => MATCH_SETS.find((s) => s.id === setId) ?? null,
     [setId]
   );
-  const accent = setId === 'mixed' ? '#a78bfa' : activeSet?.color ?? '#3b82f6';
+  const accent = setId === 'mixed' ? '#f98c9c' : activeSet?.color ?? '#f53c58';
 
   // Tick the clock while a round is live.
   useEffect(() => {
@@ -199,7 +199,7 @@ export function MatchGame() {
               <button
                 className="fchip"
                 onClick={() => startRound('mixed')}
-                style={{ '--accent': '#a78bfa' } as React.CSSProperties}
+                style={{ '--accent': '#f98c9c' } as React.CSSProperties}
               >
                 Mixed · all sets
               </button>

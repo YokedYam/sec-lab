@@ -1,4 +1,7 @@
-import type { DeviceType } from './model';
+// Device glyphs, kept from the Net+ lab because the placement PBQs still need
+// them. The network simulator they used to belong to is gone, so the device
+// type lives here now instead of in a model file.
+export type DeviceType = 'laptop' | 'pc' | 'server' | 'switch' | 'router' | 'firewall';
 
 export function DeviceGlyph({ type }: { type: DeviceType }) {
   switch (type) {

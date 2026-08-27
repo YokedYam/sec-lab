@@ -1,18 +1,24 @@
-import type { ConceptId, DomainId, SubnetField } from './study';
+import type { DomainId, TopicId } from './study';
 
-// Performance-Based Questions. Four formats that mirror the real Network+ PBQ
-// styles: match (drag/select), categorize (sort into buckets), subnet
-// (calculate addressing), and order (sequence steps). All graded deterministically
-// in the browser, with per-item feedback and a generated insight on submit.
+// Performance-Based Questions.
+//
+// The Net+ version of this file had a `subnet` kind. Security+ PBQs do not ask
+// you to carve a /26, so that is gone. What SY0-701 actually puts in front of
+// you is: read this evidence and name the attack, sort these into buckets,
+// order these steps, build these firewall rules, place these devices in the
+// right zone. Those map onto the kinds below.
+//
+// Everything is graded deterministically in the browser, with per-item feedback.
 
 interface PbqBase {
   id: string;
   title: string;
   domain: DomainId;
+  objective?: string;
   scenario: string;
   instruction: string;
-  resources?: ConceptId[]; // demos to suggest after grading
-  ai?: boolean; // true for PBQs generated at runtime by the AI button
+  topics?: TopicId[]; // lecture links suggested after grading
+  ai?: boolean;
 }
 
 export interface MatchPbq extends PbqBase {
@@ -27,364 +33,223 @@ export interface CategorizePbq extends PbqBase {
   items: { id: string; text: string; bucket: string; why: string }[];
 }
 
-export interface SubnetPbq extends PbqBase {
-  kind: 'subnet';
-  ip: string;
-  cidr: number;
-  fields: SubnetField[];
-}
-
 export interface OrderPbq extends PbqBase {
   kind: 'order';
   items: { id: string; text: string }[]; // stored in CORRECT order
 }
 
-// Type the answer from memory (no options to recognize). Graded by normalized
-// match against any accepted form.
+// Type the answer from memory, with no options to recognize.
 export interface RecallPbq extends PbqBase {
   kind: 'recall';
   prompts: { id: string; text: string; accept: string[]; why: string }[];
 }
 
-// Say-it-out-loud / teach-back: write a free-text explanation. Graded on whether
-// each key point is covered (keyword check), then a model answer is revealed for
-// self-comparison.
+// Write the explanation in your own words. Graded on whether each key point is
+// covered, then a model answer is revealed for self-comparison.
 export interface TeachbackPbq extends PbqBase {
   kind: 'teachback';
   points: { id: string; text: string; keywords: string[] }[];
   model: string;
 }
 
-export type Pbq = MatchPbq | CategorizePbq | SubnetPbq | OrderPbq | RecallPbq | TeachbackPbq;
+export type Pbq = MatchPbq | CategorizePbq | OrderPbq | RecallPbq | TeachbackPbq;
 
 export const PBQS: Pbq[] = [
   {
-    id: 'pbq-ports',
+    id: 'pbq-attack-id',
     kind: 'match',
-    title: 'Match the protocol to its port',
-    domain: '1.0',
-    scenario:
-      'You are documenting firewall rules. For each protocol, select the standard port number it uses.',
-    instruction: 'Pick the correct port for each protocol.',
-    resources: ['ports', 'dns', 'http', 'tls'],
-    options: ['21', '22', '25', '53', '80', '443', '3389', '161'],
-    prompts: [
-      { id: 'ssh', text: 'SSH (secure remote admin)', correct: '22', why: 'SSH is TCP 22: encrypted remote shell.' },
-      { id: 'dns', text: 'DNS (name resolution)', correct: '53', why: 'DNS is port 53 (UDP for lookups).' },
-      { id: 'http', text: 'HTTP (web, unencrypted)', correct: '80', why: 'HTTP is TCP 80.' },
-      { id: 'https', text: 'HTTPS (web, encrypted)', correct: '443', why: 'HTTPS is TCP 443: HTTP over TLS.' },
-      { id: 'rdp', text: 'RDP (remote desktop)', correct: '3389', why: 'RDP is TCP 3389.' },
-      { id: 'smtp', text: 'SMTP (sending email)', correct: '25', why: 'SMTP is TCP 25.' },
-    ],
-  },
-  {
-    id: 'pbq-osi',
-    kind: 'match',
-    title: 'Map each item to its OSI layer',
-    domain: '1.0',
-    scenario:
-      'A junior tech is learning the OSI model. Place each device or address at the layer where it operates.',
-    instruction: 'Choose the OSI layer for each item.',
-    resources: ['mac', 'ip', 'switch', 'router', 'tcp'],
-    options: ['Layer 1: Physical', 'Layer 2: Data Link', 'Layer 3: Network', 'Layer 4: Transport'],
-    prompts: [
-      { id: 'switch', text: 'Switch', correct: 'Layer 2: Data Link', why: 'A switch forwards frames using MAC addresses. Layer 2.' },
-      { id: 'router', text: 'Router', correct: 'Layer 3: Network', why: 'A router moves packets between networks using IP. Layer 3.' },
-      { id: 'mac', text: 'MAC address', correct: 'Layer 2: Data Link', why: 'MAC addressing is a Layer 2 function.' },
-      { id: 'ip', text: 'IP address', correct: 'Layer 3: Network', why: 'IP addressing and routing are Layer 3.' },
-      { id: 'port', text: 'TCP/UDP port number', correct: 'Layer 4: Transport', why: 'Ports identify apps at Layer 4 (Transport).' },
-      { id: 'cable', text: 'Ethernet cable / hub', correct: 'Layer 1: Physical', why: 'Cabling and hubs are raw bits. Layer 1.' },
-    ],
-  },
-  {
-    id: 'pbq-tcpudp',
-    kind: 'categorize',
-    title: 'Sort each protocol: TCP or UDP?',
-    domain: '1.0',
-    scenario:
-      'You are tuning QoS rules and need to know which protocols ride on reliable TCP versus fast UDP.',
-    instruction: 'Drag each protocol into TCP or UDP.',
-    resources: ['tcp', 'udp'],
-    buckets: ['TCP', 'UDP'],
-    items: [
-      { id: 'https', text: 'HTTPS (web)', bucket: 'TCP', why: 'Web needs every byte in order. TCP.' },
-      { id: 'ssh', text: 'SSH', bucket: 'TCP', why: 'Remote shell needs reliable delivery. TCP.' },
-      { id: 'ftp', text: 'FTP', bucket: 'TCP', why: 'File transfer must be complete and ordered. TCP.' },
-      { id: 'voip', text: 'VoIP / live video', bucket: 'UDP', why: 'Real-time media drops late packets. UDP.' },
-      { id: 'dns', text: 'DNS lookup', bucket: 'UDP', why: 'Quick request/response fits UDP (TCP for big/zone transfers).' },
-      { id: 'dhcp', text: 'DHCP', bucket: 'UDP', why: 'DHCP broadcasts before it even has an IP. UDP.' },
-    ],
-  },
-  {
-    id: 'pbq-devlayer',
-    kind: 'categorize',
-    title: 'Classify each device by OSI layer',
-    domain: '1.0',
-    scenario: 'An audit asks you to label network gear by the OSI layer it primarily operates at.',
-    instruction: 'Sort each device into its layer.',
-    resources: ['switch', 'router', 'ethernet'],
-    buckets: ['Layer 1', 'Layer 2', 'Layer 3'],
-    items: [
-      { id: 'hub', text: 'Hub', bucket: 'Layer 1', why: 'A hub just repeats bits to all ports. Layer 1.' },
-      { id: 'repeater', text: 'Repeater', bucket: 'Layer 1', why: 'A repeater regenerates the raw signal. Layer 1.' },
-      { id: 'switch', text: 'Switch', bucket: 'Layer 2', why: 'A switch forwards frames by MAC. Layer 2.' },
-      { id: 'bridge', text: 'Bridge', bucket: 'Layer 2', why: 'A bridge joins segments at the MAC layer. Layer 2.' },
-      { id: 'router', text: 'Router', bucket: 'Layer 3', why: 'A router forwards packets by IP. Layer 3.' },
-    ],
-  },
-  {
-    id: 'pbq-pubpriv',
-    kind: 'categorize',
-    title: 'Public or Private IP?',
-    domain: '1.0',
-    scenario:
-      'Before configuring NAT, sort these addresses into public (internet-routable) and private (internal only).',
-    instruction: 'Drag each address into Public or Private.',
-    resources: ['ip', 'router', 'subnet'],
-    buckets: ['Private', 'Public'],
-    items: [
-      { id: 'a', text: '10.4.9.20', bucket: 'Private', why: '10.0.0.0/8 is private.' },
-      { id: 'b', text: '192.168.50.1', bucket: 'Private', why: '192.168.0.0/16 is private.' },
-      { id: 'c', text: '172.20.5.5', bucket: 'Private', why: '172.16–172.31 is private; .20 is inside it.' },
-      { id: 'd', text: '172.32.5.5', bucket: 'Public', why: 'Trap: private 172 range STOPS at 172.31. .32 is public.' },
-      { id: 'e', text: '8.8.8.8', bucket: 'Public', why: 'Google DNS: public.' },
-      { id: 'f', text: '203.0.113.10', bucket: 'Public', why: 'A normal public address.' },
-    ],
-  },
-  {
-    id: 'pbq-subnet-26',
-    kind: 'subnet',
-    title: 'Subnet the /26',
-    domain: '1.0',
-    scenario:
-      'A host is configured as 192.168.10.50 /26. Calculate the addressing facts for its subnet.',
-    instruction: 'Fill in each value for the subnet that 192.168.10.50 /26 belongs to.',
-    resources: ['subnet', 'ip'],
-    ip: '192.168.10.50',
-    cidr: 26,
-    fields: ['network', 'broadcast', 'firstHost', 'lastHost', 'hostCount'],
-  },
-  {
-    id: 'pbq-subnet-28',
-    kind: 'subnet',
-    title: 'Subnet the /28',
-    domain: '1.0',
-    scenario: 'You are carving a /24 into smaller /28 subnets. Work out the facts for 10.20.30.200 /28.',
-    instruction: 'Fill in each value for the subnet that 10.20.30.200 /28 belongs to.',
-    resources: ['subnet'],
-    ip: '10.20.30.200',
-    cidr: 28,
-    fields: ['mask', 'network', 'broadcast', 'hostCount'],
-  },
-  {
-    id: 'pbq-troubleshoot',
-    kind: 'order',
-    title: 'Order the troubleshooting steps',
-    domain: '5.0',
-    scenario:
-      'A user reports they cannot reach a file server. Put CompTIA’s troubleshooting methodology in the correct order.',
-    instruction: 'Drag the steps into the official order (top = first).',
-    resources: [],
-    items: [
-      { id: 's1', text: 'Identify the problem (gather info, ask what changed)' },
-      { id: 's2', text: 'Establish a theory of probable cause' },
-      { id: 's3', text: 'Test the theory to determine the cause' },
-      { id: 's4', text: 'Establish a plan of action' },
-      { id: 's5', text: 'Implement the solution (or escalate)' },
-      { id: 's6', text: 'Verify full system functionality' },
-      { id: 's7', text: 'Document findings, actions, and outcomes' },
-    ],
-  },
-  {
-    id: 'pbq-tcp-handshake',
-    kind: 'order',
-    title: 'Build the TCP three-way handshake',
-    domain: '1.0',
-    scenario:
-      'A client opens a connection to a web server. Build the TCP three-way handshake that sets it up, then the graceful close.',
-    instruction: 'Drag the segments into the order they are sent (top = first).',
-    resources: ['tcp', 'ports'],
-    items: [
-      { id: 't1', text: 'SYN: client sends its starting sequence number (seq = x)' },
-      { id: 't2', text: 'SYN, ACK: server acknowledges (ack = x+1) and sends its own SYN (seq = y)' },
-      { id: 't3', text: 'ACK: client acknowledges the server (ack = y+1). Connection is open' },
-      { id: 't4', text: 'Data flows (for example HTTP GET, then 200 OK), each segment acknowledged' },
-      { id: 't5', text: 'FIN: a side signals it is done sending' },
-      { id: 't6', text: 'ACK + FIN: the other side acknowledges, then sends its own FIN' },
-      { id: 't7', text: 'ACK: final acknowledge. Connection fully closed' },
-    ],
-  },
-  {
-    id: 'pbq-dora',
-    kind: 'order',
-    title: 'Order the DHCP handshake',
-    domain: '1.0',
-    scenario: 'A new laptop joins the network and needs an IP. Put the DHCP exchange in order.',
-    instruction: 'Drag the DHCP steps into order (top = first).',
-    resources: ['dhcp'],
-    items: [
-      { id: 'd1', text: 'Discover: client broadcasts "is there a DHCP server?"' },
-      { id: 'd2', text: 'Offer: server offers an available address/lease' },
-      { id: 'd3', text: 'Request: client requests the offered address' },
-      { id: 'd4', text: 'Acknowledge: server confirms the lease' },
-    ],
-  },
-
-  // ----- Domain 2.0: Network Implementation -----
-  {
-    id: 'pbq-wifi',
-    kind: 'match',
-    title: 'Match the 802.11 standard to its band',
+    title: 'Name the attack from the evidence',
     domain: '2.0',
-    scenario: 'You are planning a wireless upgrade and need to know which band each Wi-Fi standard uses.',
-    instruction: 'Pick the band each 802.11 standard operates on.',
-    resources: [],
-    options: ['2.4 GHz', '5 GHz', '2.4 and 5 GHz', '2.4, 5, and 6 GHz'],
+    objective: '2.4',
+    scenario:
+      'You are the analyst on shift. Each line below is a real observation from a different incident this month. Identify what you are looking at.',
+    instruction: 'Pick the attack that matches each piece of evidence.',
+    topics: ['password-attacks', 'network-attacks', 'wireless-attacks', 'web-attacks'],
+    options: [
+      'Password spraying',
+      'Credential stuffing',
+      'On-path attack',
+      'Evil twin',
+      'SQL injection',
+      'Cross-site scripting',
+      'DNS poisoning',
+      'Replay attack',
+    ],
     prompts: [
-      { id: 'a', text: '802.11a', correct: '5 GHz', why: '802.11a was 5 GHz only.' },
-      { id: 'bg', text: '802.11b / 802.11g', correct: '2.4 GHz', why: 'b and g run on 2.4 GHz.' },
-      { id: 'n', text: '802.11n (Wi-Fi 4)', correct: '2.4 and 5 GHz', why: 'n added MIMO and works on both bands.' },
-      { id: 'ac', text: '802.11ac (Wi-Fi 5)', correct: '5 GHz', why: 'ac is 5 GHz only.' },
-      { id: 'ax', text: '802.11ax (Wi-Fi 6 / 6E)', correct: '2.4, 5, and 6 GHz', why: 'Wi-Fi 6E added the 6 GHz band.' },
+      {
+        id: 'a1',
+        text: 'One failed login against each of 3,000 accounts in four hours, all with the same password. No lockouts triggered.',
+        correct: 'Password spraying',
+        why: 'Wide and shallow, deliberately staying under the lockout threshold.',
+      },
+      {
+        id: 'a2',
+        text: 'Web server logs show a query string containing \' OR 1=1 -- and the response returned every row in the users table.',
+        correct: 'SQL injection',
+        why: 'User input was executed as part of the database command. The fix is parameterized queries.',
+      },
+      {
+        id: 'a3',
+        text: 'A wireless scan finds a second access point broadcasting the corporate SSID from an unknown MAC, and lobby users report intercepted traffic.',
+        correct: 'Evil twin',
+        why: 'A cloned SSID luring clients. A rogue AP would be unauthorized but would not impersonate.',
+      },
+      {
+        id: 'a4',
+        text: 'Users typed the correct domain but landed on a fake login page. The internal resolver returns an attacker-owned address for that name.',
+        correct: 'DNS poisoning',
+        why: 'The name resolved wrong, so the attack is against name resolution rather than the local segment.',
+      },
+      {
+        id: 'a5',
+        text: 'A stored comment on a support page causes every later visitor to send their session cookie to an external server.',
+        correct: 'Cross-site scripting',
+        why: 'Injected script executing in other users\' browsers. Output encoding and CSP are the fix.',
+      },
+      {
+        id: 'a6',
+        text: 'Successful logins came from valid email and password pairs that also appear in a dump from an unrelated retailer breach last year.',
+        correct: 'Credential stuffing',
+        why: 'Real pairs replayed elsewhere. It only works because of password reuse.',
+      },
     ],
   },
   {
-    id: 'pbq-cabling',
+    id: 'pbq-control-sort',
     kind: 'categorize',
-    title: 'Copper or fiber?',
-    domain: '2.0',
-    scenario: 'You are speccing cable runs. Sort each item into copper or fiber.',
-    instruction: 'Drag each item into Copper or Fiber.',
-    resources: [],
-    buckets: ['Copper', 'Fiber'],
+    title: 'Sort the controls by function',
+    domain: '1.0',
+    objective: '1.1',
+    scenario:
+      'A security assessment lists the controls below. Your report has to classify each one by what it DOES, not what it is made of.',
+    instruction: 'Drop each control into the function it performs.',
+    topics: ['control-types'],
+    buckets: ['Preventive', 'Deterrent', 'Detective', 'Corrective', 'Compensating'],
     items: [
-      { id: 'cat6', text: 'Cat 6 / Cat 6a cable', bucket: 'Copper', why: 'Cat5e/6/6a are twisted-pair copper.' },
-      { id: 'rj45', text: 'RJ45 connector', bucket: 'Copper', why: 'RJ45 terminates copper Ethernet.' },
-      { id: 'smf', text: 'Single-mode, long-haul runs', bucket: 'Fiber', why: 'Single-mode fiber carries light for kilometers.' },
-      { id: 'lc', text: 'LC / SC connector', bucket: 'Fiber', why: 'LC and SC are fiber connectors.' },
-      { id: '100m', text: '100 meter maximum length', bucket: 'Copper', why: 'Copper Ethernet tops out at 100 m.' },
-      { id: 'emi', text: 'Immune to EMI, very long distance', bucket: 'Fiber', why: 'Fiber is glass: no electrical interference, long runs.' },
+      { id: 'c1', text: 'Firewall rule blocking inbound traffic on unused ports', bucket: 'Preventive', why: 'It stops the traffic from ever arriving.' },
+      { id: 'c2', text: 'Floodlights over the parking lot', bucket: 'Deterrent', why: 'Discourages, but blocks nobody who proceeds anyway.' },
+      { id: 'c3', text: 'SIEM rule alerting on impossible travel', bucket: 'Detective', why: 'Finds it after the fact. Alerting is not blocking.' },
+      { id: 'c4', text: 'Restoring a server from last night\'s backup', bucket: 'Corrective', why: 'The damage already happened. This repairs it.' },
+      { id: 'c5', text: 'Isolating an unpatchable medical device on its own VLAN', bucket: 'Compensating', why: 'The real control, patching, is impossible, so something stands in for it.' },
+      { id: 'c6', text: 'Access control vestibule admitting one person at a time', bucket: 'Preventive', why: 'Physically stops tailgating rather than discouraging it.' },
+      { id: 'c7', text: 'Weekly manual review of privileged account activity', bucket: 'Detective', why: 'Recurring review that surfaces problems after they occur.' },
+      { id: 'c8', text: 'A manager approving every outbound transfer while DLP licensing is procured', bucket: 'Compensating', why: 'A person filling the gap left by a control that is not deployed yet.' },
     ],
   },
-
-  // ----- Domain 3.0: Network Operations -----
   {
-    id: 'pbq-monitoring',
-    kind: 'match',
-    title: 'Match the monitoring tool to its job',
-    domain: '3.0',
-    scenario: 'You are building visibility into the network. Match each tool to what it is best at.',
-    instruction: 'Pick the right tool for each job.',
-    resources: [],
-    options: ['SNMP', 'Syslog', 'NetFlow', 'Packet capture'],
-    prompts: [
-      { id: 'metrics', text: 'Poll devices for metrics (CPU, interface counters)', correct: 'SNMP', why: 'SNMP polls device stats on UDP 161/162.' },
-      { id: 'logs', text: 'Collect event and log messages from many devices centrally', correct: 'Syslog', why: 'Syslog aggregates logs to one server.' },
-      { id: 'flows', text: 'Summarize who talked to whom and how much', correct: 'NetFlow', why: 'NetFlow/sFlow report traffic flow statistics.' },
-      { id: 'bytes', text: 'Inspect the actual bytes on the wire', correct: 'Packet capture', why: 'Wireshark/tcpdump capture real packets.' },
-    ],
-  },
-
-  // ----- Domain 4.0: Network Security -----
-  {
-    id: 'pbq-secure-twins',
-    kind: 'match',
-    title: 'Replace each plaintext protocol with its secure twin',
+    id: 'pbq-ir-order',
+    kind: 'order',
+    title: 'Run the incident response',
     domain: '4.0',
-    scenario: 'A security audit flags several plaintext protocols. Choose the encrypted replacement for each.',
-    instruction: 'Pick the secure replacement for each insecure protocol.',
-    resources: ['tls', 'ports'],
-    options: ['SSH', 'SFTP', 'HTTPS', 'LDAPS', 'SNMPv3'],
+    objective: '4.8',
+    scenario:
+      'Ransomware is confirmed on several workstations and is still spreading. Put the response in the order CompTIA expects.',
+    instruction: 'Arrange the phases from first to last.',
+    topics: ['incident-response'],
+    items: [
+      { id: 'i1', text: 'Preparation: plan written, team named, tooling in place before anything happens' },
+      { id: 'i2', text: 'Detection: alerts and reports identify that something is wrong' },
+      { id: 'i3', text: 'Analysis: confirm it is real, work out scope and severity' },
+      { id: 'i4', text: 'Containment: isolate affected hosts so it stops spreading' },
+      { id: 'i5', text: 'Eradication: remove the malware and close the way in' },
+      { id: 'i6', text: 'Recovery: restore systems and verify they are clean before returning them' },
+      { id: 'i7', text: 'Lessons Learned: write up what happened and fix the process gaps' },
+    ],
+  },
+  {
+    id: 'pbq-volatility',
+    kind: 'order',
+    title: 'Order of volatility',
+    domain: '4.0',
+    objective: '4.9',
+    scenario:
+      'A compromised server is still running. You have one shot at collecting evidence properly, and some of it disappears the moment power is cut.',
+    instruction: 'Order the sources from most volatile to least.',
+    topics: ['forensics'],
+    items: [
+      { id: 'v1', text: 'CPU registers and cache' },
+      { id: 'v2', text: 'RAM and running process list' },
+      { id: 'v3', text: 'Temporary files and swap space' },
+      { id: 'v4', text: 'Data on disk' },
+      { id: 'v5', text: 'Remote logs and monitoring data' },
+      { id: 'v6', text: 'Archived backups and printouts' },
+    ],
+  },
+  {
+    id: 'pbq-protocol-recall',
+    kind: 'recall',
+    title: 'Replace the insecure protocol',
+    domain: '4.0',
+    objective: '4.5',
+    scenario:
+      'A vulnerability scan of the server subnet lists the services below. For each one, name the secure replacement and its port. No multiple choice, type it.',
+    instruction: 'Give the secure protocol and port, for example "SSH 22".',
+    topics: ['secure-protocols'],
     prompts: [
-      { id: 'telnet', text: 'Telnet (plaintext remote login, port 23)', correct: 'SSH', why: 'SSH on 22 replaces Telnet.' },
-      { id: 'ftp', text: 'FTP (plaintext file transfer, port 21)', correct: 'SFTP', why: 'SFTP (over SSH, 22) replaces FTP.' },
-      { id: 'http', text: 'HTTP (plaintext web, port 80)', correct: 'HTTPS', why: 'HTTPS on 443 is HTTP over TLS.' },
-      { id: 'ldap', text: 'LDAP (plaintext directory, port 389)', correct: 'LDAPS', why: 'LDAPS on 636 encrypts LDAP.' },
-      { id: 'snmp', text: 'SNMP v1/v2 (plaintext management)', correct: 'SNMPv3', why: 'SNMPv3 adds authentication and encryption.' },
+      { id: 'p1', text: 'Telnet on TCP 23', accept: ['ssh 22', 'ssh port 22', 'secure shell 22', 'ssh tcp 22'], why: 'Telnet sends credentials in cleartext. SSH on 22 replaces it.' },
+      { id: 'p2', text: 'LDAP on TCP 389', accept: ['ldaps 636', 'ldaps port 636', 'ldap over tls 636', 'secure ldap 636', 'ldaps tcp 636'], why: 'A cleartext LDAP bind exposes directory credentials. LDAPS on 636.' },
+      { id: 'p3', text: 'IMAP on TCP 143', accept: ['imaps 993', 'imaps port 993', 'imap over tls 993', 'secure imap 993', 'imaps tcp 993'], why: '143 to 993 is one of the mail port swaps worth knowing cold.' },
+      { id: 'p4', text: 'POP3 on TCP 110', accept: ['pop3s 995', 'pops 995', 'pop3s port 995', 'pop3 over tls 995', 'secure pop3 995'], why: '110 to 995, the other half of the mail pair.' },
+      { id: 'p5', text: 'HTTP on TCP 80', accept: ['https 443', 'https port 443', 'http over tls 443', 'https tcp 443'], why: 'Plain HTTP exposes session cookies and form data on the path.' },
+    ],
+  },
+  {
+    id: 'pbq-risk-recall',
+    kind: 'recall',
+    title: 'Run the risk numbers',
+    domain: '5.0',
+    objective: '5.2',
+    scenario:
+      'A data centre holds equipment worth $200,000. A flood would destroy 30 percent of it, and the site floods roughly once every 10 years.',
+    instruction: 'Work out each value. Numbers only, dollar signs optional.',
+    topics: ['risk-management'],
+    prompts: [
+      { id: 'r1', text: 'Single Loss Expectancy (SLE)', accept: ['60000', '60,000', '$60000', '$60,000'], why: 'SLE = AV x EF = 200,000 x 0.30 = 60,000.' },
+      { id: 'r2', text: 'Annualized Rate of Occurrence (ARO)', accept: ['0.1', '.1', '0.10'], why: 'Once every 10 years is 0.1 per year. Reading it as 10 is the classic miss.' },
+      { id: 'r3', text: 'Annualized Loss Expectancy (ALE)', accept: ['6000', '6,000', '$6000', '$6,000'], why: 'ALE = SLE x ARO = 60,000 x 0.1 = 6,000.' },
+      { id: 'r4', text: 'The most you should sensibly spend per year on a control that eliminates this risk', accept: ['6000', '6,000', '$6000', '$6,000'], why: 'Spending more per year than the ALE costs more than the risk itself. That comparison is the whole point of quantitative analysis.' },
     ],
   },
   {
     id: 'pbq-cia-teachback',
     kind: 'teachback',
-    title: 'Teach back: the CIA triad',
+    title: 'Explain least privilege to a non-technical manager',
     domain: '4.0',
-    scenario: 'A new hire asks what "CIA" means in security. Explain the triad in your own words, as if teaching them out loud.',
-    instruction: 'Write your explanation. Hit all three goals and what protects each.',
-    resources: [],
+    objective: '4.6',
+    scenario:
+      'A department head wants every member of their team given administrator rights "so they stop filing tickets." You have two minutes and no jargon.',
+    instruction: 'Write how you would actually say it out loud. Hit the key points.',
+    topics: ['access-control-models'],
     points: [
-      { id: 'c', text: 'Confidentiality: only authorized people can read the data (encryption, access control)', keywords: ['confidential', 'encrypt', 'authorized', 'access control', 'secret', 'only those'] },
-      { id: 'i', text: 'Integrity: the data has not been altered (hashing, checksums, signatures)', keywords: ['integrity', 'alter', 'tamper', 'hash', 'checksum', 'unchanged', 'modif', 'signature'] },
-      { id: 'a', text: 'Availability: the service is up and reachable when needed (redundancy, backups, DDoS defense)', keywords: ['availab', 'uptime', 'redundan', 'backup', 'reachable', 'up when', 'ddos'] },
+      { id: 't1', text: 'Define least privilege in plain words', keywords: ['minimum', 'least', 'only', 'need', 'job', 'required'] },
+      { id: 't2', text: 'Say what goes wrong without it', keywords: ['malware', 'ransomware', 'attacker', 'compromise', 'spread', 'damage', 'breach'] },
+      { id: 't3', text: 'Acknowledge the real friction they are complaining about', keywords: ['ticket', 'slow', 'friction', 'productivity', 'wait', 'annoying'] },
+      { id: 't4', text: 'Offer a workable middle path', keywords: ['just in time', 'temporary', 'elevate', 'request', 'pam', 'specific', 'delegate'] },
     ],
     model:
-      'The CIA triad is the three goals of security. Confidentiality keeps data secret so only authorized people can read it, using encryption and access controls. Integrity makes sure data has not been tampered with, which hashes and digital signatures prove. Availability keeps the system up and reachable when it is needed, using redundancy, backups, and defenses against attacks like DDoS. Almost every control you add supports one of these three.',
-  },
-
-  // ----- Domain 5.0: Network Troubleshooting -----
-  {
-    id: 'pbq-cli-tools',
-    kind: 'match',
-    title: 'Match the command-line tool to what it proves',
-    domain: '5.0',
-    scenario: 'A user cannot reach a server. Match each CLI tool to the question it answers.',
-    instruction: 'Pick the tool that answers each question.',
-    resources: [],
-    options: ['ping', 'traceroute', 'nslookup', 'ipconfig', 'arp', 'netstat'],
-    prompts: [
-      { id: 'reach', text: 'Is the host reachable, and how fast?', correct: 'ping', why: 'ping is ICMP reachability and latency.' },
-      { id: 'path', text: 'Where along the path does it break?', correct: 'traceroute', why: 'traceroute shows each hop to the target.' },
-      { id: 'name', text: 'Is name resolution (DNS) working?', correct: 'nslookup', why: 'nslookup/dig query DNS directly.' },
-      { id: 'local', text: 'What is my IP, mask, and gateway (is it APIPA)?', correct: 'ipconfig', why: 'ipconfig/ip show local config and catch a 169.254 address.' },
-      { id: 'mac', text: 'Which MAC is mapped to this IP?', correct: 'arp', why: 'arp -a shows the IP-to-MAC table.' },
-      { id: 'ports', text: 'What ports are open or listening here?', correct: 'netstat', why: 'netstat/ss list active connections and listening ports.' },
-    ],
+      'Least privilege means an account gets exactly the access its job needs and nothing extra. The reason it matters is that malware runs with whatever rights the person who clicked has. If everyone on your team is an admin, one bad click stops being one broken laptop and starts being every server that person can reach. I get that filing tickets is slow, and that is a real problem worth fixing. The middle path is to delegate the specific tasks your team keeps waiting on, so they can do those directly, and use temporary elevation for the rare rest. They get faster, and we do not hand an attacker the keys to do it.',
   },
   {
-    id: 'pbq-ports-recall',
-    kind: 'recall',
-    title: 'Recall the port numbers (type them)',
-    domain: '1.0',
-    scenario: 'No multiple choice this time. Type the port from memory, the way the exam makes you produce it.',
-    instruction: 'Type the correct port number for each protocol.',
-    resources: ['ports'],
-    prompts: [
-      { id: 'ssh', text: 'SSH uses TCP port…', accept: ['22'], why: 'SSH is TCP 22.' },
-      { id: 'https', text: 'HTTPS uses TCP port…', accept: ['443'], why: 'HTTPS is TCP 443.' },
-      { id: 'dns', text: 'DNS uses port…', accept: ['53'], why: 'DNS is port 53 (UDP and TCP).' },
-      { id: 'rdp', text: 'RDP uses TCP port…', accept: ['3389'], why: 'RDP is TCP 3389.' },
-      { id: 'smtp', text: 'SMTP uses TCP port…', accept: ['25'], why: 'SMTP is TCP 25.' },
-      { id: 'dhcp', text: 'DHCP uses UDP ports… (both)', accept: ['67/68', '68/67', '67 68', '67,68', '67 and 68'], why: 'DHCP is UDP 67 (server) and 68 (client).' },
+    id: 'pbq-shared-resp',
+    kind: 'categorize',
+    title: 'Shared responsibility in the cloud',
+    domain: '3.0',
+    objective: '3.1',
+    scenario:
+      'Your organization runs workloads across IaaS, PaaS and SaaS. An auditor wants to know who owns each task.',
+    instruction: 'Sort each task by who is responsible for it.',
+    topics: ['cloud-models'],
+    buckets: ['Always the customer', 'Always the provider', 'Depends on the service model'],
+    items: [
+      { id: 's1', text: 'Physical security of the data centre', bucket: 'Always the provider', why: 'You never get to touch their racks, so this never moves.' },
+      { id: 's2', text: 'Classifying your own data', bucket: 'Always the customer', why: 'Only you know what your data is worth. This never transfers.' },
+      { id: 's3', text: 'Managing user accounts and access', bucket: 'Always the customer', why: 'Identity and access management stays with you in every model.' },
+      { id: 's4', text: 'Patching the guest operating system', bucket: 'Depends on the service model', why: 'Yours in IaaS, the provider\'s in PaaS and SaaS.' },
+      { id: 's5', text: 'Securing the hypervisor', bucket: 'Always the provider', why: 'The virtualization layer is theirs in every public cloud model.' },
+      { id: 's6', text: 'Application code vulnerabilities', bucket: 'Depends on the service model', why: 'Yours if you wrote it, in IaaS or PaaS. The provider\'s in SaaS.' },
+      { id: 's7', text: 'Network controls and segmentation configuration', bucket: 'Depends on the service model', why: 'You configure a lot of it in IaaS and almost none of it in SaaS.' },
     ],
-  },
-  {
-    id: 'pbq-tshoot-recall',
-    kind: 'recall',
-    title: 'Recall the troubleshooting facts (type them)',
-    domain: '5.0',
-    scenario: 'Produce these from memory. They are the most common "what is wrong" answers on the exam.',
-    instruction: 'Type the answer for each.',
-    resources: [],
-    prompts: [
-      { id: 'loop', text: 'You ping ___ to test your own TCP/IP stack (the loopback).', accept: ['127.0.0.1', 'loopback', 'localhost'], why: 'Loopback is 127.0.0.1.' },
-      { id: 'apipa', text: 'A 169.254.x.x address means ___ failed.', accept: ['dhcp', 'apipa', 'dhcp server', 'the dhcp server'], why: '169.254 is APIPA: the DHCP server never answered.' },
-      { id: 'dns', text: 'IP addresses work but names do not. The problem is ___.', accept: ['dns'], why: 'Names fail, IPs work, points to DNS.' },
-      { id: 'trace', text: 'The command that shows every hop to a destination is ___.', accept: ['traceroute', 'tracert'], why: 'traceroute (tracert on Windows).' },
-    ],
-  },
-  {
-    id: 'pbq-osi-teachback',
-    kind: 'teachback',
-    title: 'Teach back: how data moves through OSI',
-    domain: '1.0',
-    scenario: 'Explain encapsulation, how data travels through the OSI layers, in your own words, like teaching a beginner.',
-    instruction: 'Write it out. Cover the direction, the headers each layer adds, and the receiving side.',
-    resources: ['ip', 'mac', 'tcp'],
-    points: [
-      { id: 'down', text: 'On the sender, data starts at the top (Application) and moves DOWN the stack', keywords: ['down', 'top', 'application', 'sender', 'descend'] },
-      { id: 'headers', text: 'Each layer adds its own header (encapsulation): Transport adds ports, Network adds IPs, Data Link adds MACs', keywords: ['header', 'encapsulat', 'port', 'ip address', 'mac', 'wrap', 'adds'] },
-      { id: 'up', text: 'It crosses as bits, then moves UP the stack on the receiver, stripping headers (de-encapsulation)', keywords: ['up', 'receiver', 'strip', 'de-encapsulat', 'bits', 'unwrap', 'remove'] },
-    ],
-    model:
-      'Picture the OSI model as a stack of seven layers. When you send data it starts at the top (Application) and moves down. Each layer wraps it with its own header: Transport adds port numbers, Network adds source and destination IP addresses, Data Link adds MAC addresses, and Physical turns it all into bits on the wire. That wrapping is called encapsulation. On the receiving side the data moves back up the stack and each layer peels off its header until the application reads the original message. A mnemonic for the layers is "Please Do Not Throw Sausage Pizza Away": Physical, Data Link, Network, Transport, Session, Presentation, Application.',
   },
 ];
+
+export const pbqById = (id: string): Pbq | undefined => PBQS.find((p) => p.id === id);
