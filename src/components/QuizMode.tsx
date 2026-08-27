@@ -6,7 +6,7 @@ import { DOMAINS, domainName } from '../study';
 import type { DomainId } from '../study';
 import { topicById } from '../topics';
 import { generateSimilarQuestion } from '../ai';
-import { AcronymHelp, acronymsInText } from './AcronymHelp';
+import { AcronymText, newSeen } from './AcronymText';
 import { ExamSim } from './ExamSim';
 import { lectureResourcesForQuestion } from '../lectureResources';
 
@@ -81,15 +81,13 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
 
   const q = queue[pos];
   const isRight = picked !== null && q && picked === q.answer;
-  const acronymItems = useMemo(() => {
-    if (!q) return [];
-    return acronymsInText([
-      q.topic,
-      q.question,
-      ...q.choices,
-      ...(picked !== null ? [q.explanation] : []),
-    ]);
-  }, [picked, q]);
+  // Acronym hover help is an easy-mode feature on purpose. Easy mode is where
+  // you learn the vocabulary, so spelling terms out helps. In medium mode the
+  // whole point is reading a scenario cold, and the real exam gives you nothing,
+  // so the help comes off as you move up. One shared tracker per question means
+  // a term is marked once across the question and its choices, not five times.
+  const acroSeen = useMemo(() => newSeen(), [q?.id, picked]);
+  const acroOn = q?.difficulty === 'easy';
   const lectureLinks = useMemo(() => (q ? lectureResourcesForQuestion(q) : []), [q]);
 
   const choose = (i: number) => {
@@ -247,8 +245,14 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
       </div>
 
       <div className="quiz-card">
-        <div className="quiz-q">{q.question}</div>
-        <AcronymHelp items={acronymItems} />
+        <div className="quiz-q">
+          {acroOn ? <AcronymText seen={acroSeen}>{q.question}</AcronymText> : q.question}
+        </div>
+        {acroOn && (
+          <p className="acro-hint">
+            Underlined terms are acronyms. Hover or tap one for what it stands for.
+          </p>
+        )}
         <div className="quiz-choices">
           {q.choices.map((c, i) => {
             let cls = 'quiz-choice';
@@ -260,7 +264,7 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
             return (
               <button key={i} className={cls} disabled={picked !== null} onClick={() => choose(i)}>
                 <span className="qc-key">{String.fromCharCode(65 + i)}</span>
-                <span>{c}</span>
+                <span>{acroOn ? <AcronymText seen={acroSeen}>{c}</AcronymText> : c}</span>
               </button>
             );
           })}
@@ -269,7 +273,9 @@ export function QuizMode({ onResource }: { onResource: (conceptId: string) => vo
         {picked !== null && (
           <div className={isRight ? 'quiz-feedback ok' : 'quiz-feedback bad'}>
             <div className="qf-head">{isRight ? '✓ Correct' : '✗ Not quite'}</div>
-            <p className="qf-text">{q.explanation}</p>
+            <p className="qf-text">
+              {acroOn ? <AcronymText seen={acroSeen}>{q.explanation}</AcronymText> : q.explanation}
+            </p>
             {!isRight && lectureLinks.length > 0 && (
               <div className="lecture-links" aria-label="Lecture review links">
                 <span className="lecture-label">Lecture review</span>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1200px; height:630px; overflow:hidden;
+    font-family:'Inter',ui-sans-serif,system-ui,sans-serif;
+    background:#0a0809; color:#f7f4f4; position:relative;
+  }
+  /* red glow bleeding in from the top-left, same feel as the site hero */
+  .glow-a { position:absolute; width:900px; height:900px; left:-280px; top:-420px;
+    background:radial-gradient(circle, rgba(199,16,46,.42) 0%, rgba(199,16,46,0) 62%); }
+  .glow-b { position:absolute; width:760px; height:760px; right:-240px; bottom:-380px;
+    background:radial-gradient(circle, rgba(232,31,63,.26) 0%, rgba(232,31,63,0) 65%); }
+  /* faint grid, so it reads as a tool not a poster */
+  .grid { position:absolute; inset:0; opacity:.35;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:48px 48px; }
+  .bar { position:absolute; left:0; top:0; width:100%; height:7px;
+    background:linear-gradient(90deg,#c7102e 0%,#e81f3f 45%,#ff4f68 100%); }
+
+  .wrap { position:relative; padding:66px 70px; height:100%; display:flex; flex-direction:column; }
+
+  .kicker { display:inline-flex; align-items:center; gap:10px; align-self:flex-start;
+    padding:8px 16px; border:1px solid #4d3b3f; border-radius:999px;
+    background:rgba(21,16,17,.8); color:#ff4f68;
+    font-size:15px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#ff4f68; box-shadow:0 0 12px #ff4f68; }
+
+  h1 { margin-top:26px; font-size:78px; line-height:1.0; font-weight:900; letter-spacing:-2.4px; }
+  h1 .red { color:#e81f3f; }
+
+  .sub { margin-top:20px; font-size:28px; line-height:1.4; color:#b3a4a7; max-width:19ch; font-weight:400; }
+  .sub b { white-space:nowrap; }
+  .sub b { color:#f7f4f4; font-weight:600; }
+
+  .stats { margin-top:auto; padding-top:26px; display:flex; gap:14px; }
+  .stat { flex:1; padding:18px 22px; border:1px solid #2e2427; border-radius:14px;
+    background:rgba(21,16,17,.72); }
+  .stat b { display:block; font-size:34px; font-weight:800; letter-spacing:-.5px; }
+  .stat span { font-size:14px; color:#8d7c80; letter-spacing:.2px; }
+
+  .foot { margin-top:22px; display:flex; align-items:center; justify-content:space-between;
+    font-size:17px; color:#8d7c80; }
+  .foot .who { color:#b3a4a7; }
+  .foot .who b { color:#f7f4f4; font-weight:600; }
+
+  /* the shield mark, sitting in the right gutter */
+  .mark { position:absolute; right:64px; top:118px; width:330px; height:330px; opacity:.95; }
+</style></head>
+<body>
+  <div class="glow-a"></div><div class="glow-b"></div><div class="grid"></div><div class="bar"></div>
+
+  <svg class="mark" viewBox="0 0 200 200" fill="none">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#e81f3f"/><stop offset="1" stop-color="#8c0a20"/>
+      </linearGradient>
+    </defs>
+    <path d="M100 16 L170 44 V102 C170 143 138 172 100 184 C62 172 30 143 30 102 V44 Z"
+          stroke="url(#g)" stroke-width="4" fill="rgba(199,16,46,.10)"/>
+    <path d="M100 30 L157 52 V102 C157 135 131 159 100 170 C69 159 43 135 43 102 V52 Z"
+          stroke="#4d3b3f" stroke-width="1.5" fill="none"/>
+    <path d="M70 100 L92 122 L134 78" stroke="#ff4f68" stroke-width="10"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+
+  <div class="wrap">
+    <span class="kicker"><span class="dot"></span>Free · No account</span>
+    <h1>Security+<br><span class="red">Study Tool</span></h1>
+    <p class="sub">Drills for the <b>SY0-701</b> material you have to know cold.</p>
+
+    <div class="stats">
+      <div class="stat"><b>220</b><span>exam-style questions</span></div>
+      <div class="stat"><b>28/28</b><span>objectives covered</span></div>
+      <div class="stat"><b>16</b><span>confusion-pair drills</span></div>
+      <div class="stat"><b>90 min</b><span>full exam sim</span></div>
+    </div>
+
+    <div class="foot">
+      <span class="who">built by <b>Johnny Nguyen</b></span>
+      <span>johnnynguyen.cloud</span>
+    </div>
+  </div>
+</body></html>
