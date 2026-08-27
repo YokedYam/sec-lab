@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EXAM_BANK } from '../examData';
-import { drawFresh, shuffleAllChoices } from '../shuffle';
+import { drawWeighted, shuffleAllChoices } from '../shuffle';
 import type { QuizQuestion } from '../quizData';
 import { DOMAINS, EXAM, domainName } from '../study';
 import { explainMissedExamQuestion } from '../ai';
@@ -39,9 +39,12 @@ export function ExamSim({ onExit }: { onExit?: () => void }) {
   const q = questions[pos];
 
   const startExam = () => {
-    // Pull questions the bank has not served yet, then randomise which slot the
-    // correct answer sits in so the position is never a tell.
-    const next = shuffleAllChoices(drawFresh(EXAM_BANK, EXAM_SIZE, 'exam'));
+    // Draw to the real domain weighting, preferring questions this browser has
+    // not served yet, then randomise which slot the correct answer sits in so
+    // the position is never a tell.
+    const next = shuffleAllChoices(
+      drawWeighted(EXAM_BANK, EXAM_SIZE, DOMAINS.map((d) => ({ id: d.id, weight: d.weight })), 'exam')
+    );
     setQuestions(next);
     setAnswers(Array(next.length).fill(null));
     setPos(0);

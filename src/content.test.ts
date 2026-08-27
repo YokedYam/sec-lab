@@ -10,6 +10,7 @@ import { PROTOCOL_PAIRS, STANDALONE_PORTS } from './protocolDrillData';
 import { TOPICS } from './topics';
 import { LECTURES, TOPIC_LECTURES, lectureResourcesForQuestion } from './lectureResources';
 import { DOMAINS, norm, riskFacts, sameNum } from './study';
+import { OBJECTIVES, MAPPED_TOPICS, objectiveById } from './objectives';
 import type { TopicId } from './study';
 
 const DOMAIN_IDS = new Set(DOMAINS.map((d) => d.id));
@@ -25,6 +26,7 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 }
 
 const ALL_CONTENT = [
+  OBJECTIVES,
   ALL_QUIZ, EXAM_BANK, FLASHCARDS, PBQS, MATCH_SETS,
   CONFUSION_SETS, CONTROLS, CATEGORIES, FUNCTIONS,
   PROTOCOL_PAIRS, STANDALONE_PORTS, TOPICS,
@@ -267,5 +269,88 @@ describe('Risk math', () => {
     expect(sameNum('60000', 60000)).toBe(true);
     expect(sameNum('0.25', 0.25)).toBe(true);
     expect(sameNum('4', 0.25)).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Coverage against CompTIA's own objective list. This is the guarantee that the
+// tool does not quietly skip the boring parts of the exam.
+// ---------------------------------------------------------------------------
+
+describe('Official objective coverage', () => {
+  it('has all 28 sub-objectives, five domains, weights summing to 100', () => {
+    expect(OBJECTIVES.length).toBe(28);
+    const byDomain = new Map<string, number>();
+    for (const o of OBJECTIVES) byDomain.set(o.domain, (byDomain.get(o.domain) ?? 0) + 1);
+    expect([...byDomain.keys()].sort()).toEqual(['1.0', '2.0', '3.0', '4.0', '5.0']);
+    expect(DOMAINS.reduce((n, d) => n + d.weight, 0)).toBe(100);
+  });
+
+  it('backs every objective with at least one topic card', () => {
+    for (const o of OBJECTIVES) {
+      expect(o.topics.length, `objective ${o.id} has no topics`).toBeGreaterThan(0);
+      for (const t of o.topics) {
+        expect(TOPIC_IDS.has(t), `objective ${o.id} references unknown topic ${t}`).toBe(true);
+      }
+    }
+  });
+
+  it('maps every topic card to at least one objective', () => {
+    // A topic nobody can reach from the objective list is a topic the exam
+    // does not ask about, which means it should not exist here.
+    for (const t of TOPICS) {
+      expect(MAPPED_TOPICS.has(t.id), `topic ${t.id} is not under any objective`).toBe(true);
+    }
+  });
+
+  it('agrees with itself on which objective a topic belongs to', () => {
+    for (const t of TOPICS) {
+      const owning = OBJECTIVES.filter((o) => o.topics.includes(t.id)).map((o) => o.id);
+      expect(owning, `topic ${t.id} claims ${t.objective}`).toContain(t.objective);
+    }
+  });
+
+  it('asks at least one question about every objective', () => {
+    // The real coverage bar. If this fails, some slice of the exam has topic
+    // cards but nothing that actually tests you on it.
+    const asked = new Set<string>();
+    for (const q of [...ALL_QUIZ, ...EXAM_BANK]) if (q.objective) asked.add(q.objective);
+    for (const p of PBQS) if (p.objective) asked.add(p.objective);
+    const missing = OBJECTIVES.filter((o) => !asked.has(o.id)).map((o) => o.id);
+    expect(missing, `no question covers objective(s): ${missing.join(', ')}`).toEqual([]);
+  });
+
+  it('tags every question with a real objective number', () => {
+    for (const q of [...ALL_QUIZ, ...EXAM_BANK]) {
+      expect(q.objective, `${q.id} has no objective`).toBeTruthy();
+      expect(objectiveById(q.objective!), `${q.id} claims unknown objective ${q.objective}`).toBeTruthy();
+    }
+  });
+
+  it('keeps a question objective inside its own domain', () => {
+    for (const q of [...ALL_QUIZ, ...EXAM_BANK]) {
+      const o = objectiveById(q.objective!);
+      expect(o!.domain, `${q.id} is tagged domain ${q.domain} but objective ${q.objective}`).toBe(q.domain);
+    }
+  });
+});
+
+describe('House voice', () => {
+  // The humanizer prompt, enforced. These phrases are the tells Johnny asked to
+  // never see, so they fail the build rather than getting caught in review.
+  const BANNED = [
+    'delve', 'rich tapestry', "it's important to note", 'it is important to note',
+    "in today's fast-paced", 'here’s the thing', "here's the thing",
+    'let us be real', "let's be real", 'real talk', 'and honestly?',
+    'navigating the', 'in the realm of', 'it is worth noting',
+  ];
+  it('contains none of the banned AI tells', () => {
+    for (const bank of ALL_CONTENT) {
+      const strings = collectStrings(bank).map((s) => s.toLowerCase());
+      for (const phrase of BANNED) {
+        const hit = strings.find((s) => s.includes(phrase));
+        expect(hit, `banned phrase "${phrase}" in: ${hit}`).toBeUndefined();
+      }
+    }
   });
 });

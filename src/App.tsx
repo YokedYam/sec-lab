@@ -10,8 +10,10 @@ import { HelpModal } from './components/HelpModal';
 import { WhatsNew } from './components/WhatsNew';
 import { SessionTimer } from './components/SessionTimer';
 import { MobileBanner } from './components/MobileNotice';
+import { Landing } from './components/Landing';
+import type { LandingTarget } from './components/Landing';
 import { CURRENT_VERSION } from './changelog';
-import { DOMAINS, EXAM } from './study';
+import { EXAM } from './study';
 import type { TopicId } from './study';
 import { useIsMobile } from './useIsMobile';
 
@@ -48,38 +50,6 @@ const writeRoute = (r: Route) => {
   if (window.location.hash !== next) window.history.replaceState(null, '', next);
 };
 
-const HOME_CARDS: { id: Section; tail?: string; eyebrow: string; title: string; copy: string }[] = [
-  {
-    id: 'drills',
-    eyebrow: 'Start here',
-    title: 'Drills',
-    copy: 'The four things worth knowing cold: the pairs that get confused, the control grid, the secure protocol swaps, and the risk math. Short, repeatable, timed.',
-  },
-  {
-    id: 'quiz',
-    eyebrow: 'Build recall',
-    title: 'Practice Quiz',
-    copy: 'Easy mode for definitions, medium mode for scenarios. Miss one and you get the reason plus a link into the exact lecture that covers it.',
-  },
-  {
-    id: 'cards',
-    eyebrow: 'Fast review',
-    title: 'Flashcards',
-    copy: 'High-yield facts, one prompt at a time. Good for the ten minutes before you start something else.',
-  },
-  {
-    id: 'pbq',
-    eyebrow: 'The hard half',
-    title: 'Performance-Based Questions',
-    copy: 'Name the attack from the evidence, sort controls, order the response, type the protocol from memory. This is the part people fail.',
-  },
-  {
-    id: 'exam',
-    eyebrow: 'When you are close',
-    title: 'Exam Simulation',
-    copy: `${EXAM.questions} questions, ${EXAM.minutes} minutes, no going back. Scored by domain so you can see which one is dragging you down.`,
-  },
-];
 
 export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
@@ -114,8 +84,8 @@ export default function App() {
         <div className="brand">
           <span className="brand-dot" />
           <div>
-            <div className="brand-title">Sec+ Lab</div>
-            <div className="brand-sub">drill the {EXAM.code} material you have to know cold</div>
+            <div className="brand-title">Security+ Study Tool</div>
+            <div className="brand-sub">{EXAM.code} drills, PBQs and a full exam sim</div>
             <a
               className="brand-by"
               href="https://johnnynguyen.cloud"
@@ -167,7 +137,7 @@ export default function App() {
       {isMobile && <MobileBanner />}
 
       {section === 'home' ? (
-        <Home onGo={go} />
+        <Landing onGo={(t: LandingTarget, tail?: string) => go(t as Section, tail)} />
       ) : section === 'quiz' ? (
         <QuizMode onResource={openTopic} />
       ) : section === 'exam' ? (
@@ -189,63 +159,6 @@ export default function App() {
       {topic && <TopicPanel topic={topic} onClose={() => setTopic(null)} />}
       {showHelp && <HelpModal onClose={() => setShowHelp(false)} />}
       {showWhatsNew && <WhatsNew onClose={() => setShowWhatsNew(false)} />}
-    </div>
-  );
-}
-
-function Home({ onGo }: { onGo: (s: Section, tail?: string) => void }) {
-  return (
-    <div className="study study-home">
-      <div className="study-intro">
-        <h1>CompTIA Security+ {EXAM.code}</h1>
-        <p className="study-lead">
-          Everything here is built around one idea: Security+ does not test whether you have read
-          the material. It tests whether you can pick the right term out of four that all sound
-          correct, under a clock. So this is drills, scenarios, and simulations, not a textbook.
-        </p>
-        <p className="study-lead">
-          Miss something and you get the reason it was wrong plus a link into the lecture that
-          covers that exact objective. Nothing here needs an account and nothing is stored on a
-          server.
-        </p>
-      </div>
-
-      <div className="home-grid">
-        {HOME_CARDS.map((c) => (
-          <button key={c.id} className="home-card" onClick={() => onGo(c.id, c.tail)}>
-            <span className="home-eyebrow">{c.eyebrow}</span>
-            <h2>{c.title}</h2>
-            <p>{c.copy}</p>
-          </button>
-        ))}
-      </div>
-
-      <div className="domain-strip">
-        <h3>The five domains, and what they are worth</h3>
-        <div className="domain-bars">
-          {DOMAINS.map((d) => (
-            <div key={d.id} className="domain-bar">
-              <div className="domain-bar-head">
-                <span className="domain-tag" style={{ background: d.color }}>
-                  {d.id}
-                </span>
-                <span className="domain-bar-name">{d.name}</span>
-                <span className="domain-bar-weight">{d.weight}%</span>
-              </div>
-              <div className="domain-bar-track">
-                <div
-                  className="domain-bar-fill"
-                  style={{ width: `${(d.weight / 30) * 100}%`, background: d.color }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="domain-note">
-          Domain 4, Security Operations, is more than a quarter of the exam on its own. Domains 2
-          and 4 together are half of it. Spend your time accordingly.
-        </p>
-      </div>
     </div>
   );
 }

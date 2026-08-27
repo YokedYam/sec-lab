@@ -36,6 +36,11 @@ export type TopicId =
   | 'backups'
   // 4.0 Security Operations
   | 'hardening'
+  | 'wireless-security'
+  | 'mobile-security'
+  | 'application-security'
+  | 'asset-management'
+  | 'automation'
   | 'vulnerability-management'
   | 'siem-soar'
   | 'email-security'

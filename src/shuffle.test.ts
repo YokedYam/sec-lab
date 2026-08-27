@@ -14,7 +14,7 @@ const store = new Map<string, string>();
   },
 } as Storage;
 
-import { drawFresh, resetSeen, shuffle, shuffleAllChoices, withShuffledChoices } from './shuffle';
+import { drawFresh, resetSeen, shuffle, shuffleAllChoices, withShuffledChoices, drawWeighted } from './shuffle';
 import { EXAM_BANK } from './examData';
 import { EASY_QUIZ, MEDIUM_QUIZ } from './quizData';
 
@@ -93,5 +93,31 @@ describe('shuffle', () => {
     const out = shuffle(src);
     expect([...out].sort((a, b) => a - b)).toEqual(src);
     expect(src).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+});
+
+describe('weighted exam draw', () => {
+  const DOMAIN_WEIGHTS = [
+    { id: '1.0', weight: 12 }, { id: '2.0', weight: 22 }, { id: '3.0', weight: 18 },
+    { id: '4.0', weight: 28 }, { id: '5.0', weight: 20 },
+  ];
+
+  it('matches the real domain split even though the bank does not', () => {
+    // The bank is 34 percent domain 4 by hand. The draw should still come out
+    // near 28 percent, which is the whole point of weighting at draw time.
+    const size = Math.min(90, EXAM_BANK.length);
+    const drawn = drawWeighted(EXAM_BANK, size, DOMAIN_WEIGHTS, 'test-exam');
+    expect(drawn.length).toBe(size);
+    for (const w of DOMAIN_WEIGHTS) {
+      const share = (drawn.filter((q) => q.domain === w.id).length / size) * 100;
+      // Allow slack: a thin domain can legitimately fall short of its quota.
+      expect(Math.abs(share - w.weight), `domain ${w.id} drawn at ${share.toFixed(1)}%`).toBeLessThan(8);
+    }
+  });
+
+  it('never returns the same question twice in one draw', () => {
+    const drawn = drawWeighted(EXAM_BANK, 90, DOMAIN_WEIGHTS, 'test-exam-dupes');
+    const ids = drawn.map((q) => q.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

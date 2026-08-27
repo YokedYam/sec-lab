@@ -200,6 +200,11 @@ export const TOPIC_LECTURES: Record<TopicId, string[]> = {
 
   // 4.0 Security Operations
   hardening: ['secureBaselines', 'hardeningTargets', 'securingWirelessMobile', 'wirelessSecuritySettings', 'applicationSecurity'],
+  'wireless-security': ['wirelessSecuritySettings', 'securingWirelessMobile', 'portSecurity'],
+  'mobile-security': ['securingWirelessMobile', 'mobileDeviceVulnerabilities'],
+  'application-security': ['applicationSecurity', 'secureBaselines'],
+  'asset-management': ['assetManagement'],
+  automation: ['scriptingAutomation'],
   'vulnerability-management': ['vulnerabilityScanning', 'analyzingVulnerabilities', 'vulnerabilityRemediation', 'threatIntelligence'],
   'siem-soar': ['securityMonitoring', 'securityTools', 'monitoringData', 'scriptingAutomation'],
   'email-security': ['emailSecurity', 'webFiltering'],

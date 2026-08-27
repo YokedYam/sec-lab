@@ -1,177 +1,877 @@
 import type { QuizQuestion } from './quizData';
 
-// The exam simulation bank. Separate from the practice quiz on purpose: these
-// are written at full SY0-701 difficulty, with distractors that are genuinely
-// defensible rather than obviously wrong.
+// The exam simulation bank.
 //
-// The real exam draws up to 90 questions in 90 minutes. A session here draws
-// EXAM.questions at random from this bank, so the bank needs to be several
-// times that size before a session stops repeating itself.
+// Separate from the practice quiz on purpose: these are written at full SY0-701
+// difficulty, with distractors that are genuinely defensible rather than
+// obviously wrong. Every question is original, written against CompTIA's
+// published objectives. Nothing here comes from a real exam or a braindump,
+// which CompTIA revokes certifications over and which would make the tool
+// useless anyway, since the real exam pool changes.
 //
-// SEED BANK. Target is 300 questions weighted to the real domain split:
-//   1.0 12%  ->  36     2.0 22%  ->  66     3.0 18%  ->  54
-//   4.0 28%  ->  84     5.0 20%  ->  60
-// Ids are prefixed 'ex-' so they never collide with quizData.ts.
+// Weighted to the real domain split so a full session feels like the real
+// thing: 1.0 at 12%, 2.0 at 22%, 3.0 at 18%, 4.0 at 28%, 5.0 at 20%.
+// Ids are prefixed 'x-' so they never collide with quizData.ts.
 
 export const EXAM_BANK: QuizQuestion[] = [
+  // =========================================================================
+  // 1.0 General Security Concepts (12%)
+  // =========================================================================
   {
-    id: 'ex-1-01',
-    domain: '1.0',
-    topic: 'control-types',
-    objective: '1.1',
-    question:
-      'A company installs a badge reader on the server room door, posts a sign stating the area is restricted, and mounts a camera that records entries. Classify the SIGN.',
-    choices: [
-      'Operational, detective',
-      'Physical, preventive',
-      'Physical, deterrent',
-      'Managerial, directive'],
-    answer: 2,
-    explanation:
-      'The sign is a physical object and it only discourages, so physical plus deterrent. The badge reader is technical plus preventive, and the camera is physical plus detective. One scenario, three different controls, which is exactly how the exam builds these.',
-  },
-  {
-    id: 'ex-1-02',
-    domain: '1.0',
-    topic: 'pki',
-    objective: '1.4',
-    question:
-      'A web server presents a certificate. The browser needs to know whether that certificate has been revoked, without downloading a large file from the CA on every visit. Which mechanism is being described?',
-    choices: [
-      'Certificate pinning',
-      'Certificate signing request',
-      'Certificate Revocation List',
-      'OCSP stapling'],
-    answer: 3,
-    explanation:
-      'Stapling has the server attach a recent signed OCSP response to the handshake, so the client learns the status without contacting the CA itself. A CRL is the large downloaded file the question rules out. Pinning is about trusting a specific certificate, and a CSR is what you send to request one.',
-  },
-  {
-    id: 'ex-2-01',
-    domain: '2.0',
-    topic: 'social-engineering',
-    objective: '2.2',
-    question:
-      'An attacker compromises an industry news site that engineers at a target company read daily, and plants an exploit kit there. Which technique is this?',
-    choices: [ 'Watering hole attack', 'Typosquatting', 'Pretexting','Whaling'],
-    answer: 0,
-    explanation:
-      'Poisoning a site the victims already trust and visit is a watering hole. The attacker does not contact the victim at all, which is what separates it from phishing. Typosquatting would register a lookalike domain and wait for a typo.',
-  },
-  {
-    id: 'ex-2-02',
-    domain: '2.0',
-    topic: 'network-attacks',
-    objective: '2.4',
-    question:
-      'Users report being sent to a convincing fake login page even though they typed the correct domain name. The corporate resolver returns an attacker-controlled address for that domain. What happened?',
-    choices: ['ARP poisoning', 'DNS poisoning', 'Session hijacking', 'Evil twin'],
+    id: 'x-1-01', domain: '1.0', topic: 'control-types', objective: '1.1',
+    question: 'A company installs a badge reader on the server room door, posts a sign stating the area is restricted, and mounts a camera that records entries. Classify the SIGN.',
+    choices: ['Physical, preventive', 'Physical, deterrent', 'Managerial, directive', 'Operational, detective'],
     answer: 1,
-    explanation:
-      'The name resolved to the wrong address, so the attack is against DNS. ARP poisoning operates on the local segment with MAC addresses and would not change what the resolver returns. An evil twin is wireless.',
+    explanation: 'The sign is a physical object and it only discourages, so physical plus deterrent. The badge reader is technical plus preventive and the camera is physical plus detective. One scenario, three different controls, which is exactly how the exam builds these.',
   },
   {
-    id: 'ex-2-03',
-    domain: '2.0',
-    topic: 'vulnerability-types',
-    objective: '2.3',
-    question:
-      'An application checks that a user is allowed to open a file, and then opens it. An attacker swaps the file for a symbolic link in the gap between those two steps. What class of flaw is this?',
-    choices: [ 'Memory injection','Buffer overflow', 'Race condition', 'Directory traversal'],
+    id: 'x-1-02', domain: '1.0', topic: 'control-types', objective: '1.1',
+    question: 'An organization cannot afford a full DLP deployment this year, so a manager reviews and approves every outbound file transfer manually. How is the manual review best classified?',
+    choices: [ 'Technical, detective', 'Operational, directive','Operational, compensating', 'Managerial, preventive'],
     answer: 2,
-    explanation:
-      'A gap between checking and using is a race condition, specifically TOCTOU, time of check to time of use. Directory traversal would use path notation to escape a directory, and a buffer overflow would write past the end of allocated memory.',
+    explanation: 'A person doing the work makes it operational, and it exists purely to stand in for a control that is not deployed yet, which makes it compensating. The tell for compensating is always a scenario where the proper control is unavailable.',
   },
   {
-    id: 'ex-3-01',
-    domain: '3.0',
-    topic: 'security-zones',
-    objective: '3.2',
-    question:
-      'A company hosts a public web server that must be reachable from the internet but must never initiate connections into the internal LAN. Where does it belong?',
+    id: 'x-1-03', domain: '1.0', topic: 'cia-triad', objective: '1.2',
+    question: 'An attacker modifies a batch of financial records without being detected. Which security property failed?',
+    choices: [ 'Availability', 'Authentication','Confidentiality', 'Integrity'],
+    answer: 3,
+    explanation: 'The data was changed, so integrity failed. Nothing here says the data was read or that the system went down. File integrity monitoring and hashing exist specifically to catch this.',
+  },
+  {
+    id: 'x-1-04', domain: '1.0', topic: 'zero-trust', objective: '1.2',
+    question: 'A network is redesigned so that a user on the internal LAN gets no more implicit trust than one on the public internet. Every request is authenticated and authorized. What is this?',
+    choices: [ 'Zero Trust', 'Screened subnet', 'Network segmentation','Defense in depth'],
+    answer: 0,
+    explanation: 'Removing implicit trust based on network location is the core of Zero Trust. Segmentation and screened subnets still assume inside is safer than outside, which is the assumption Zero Trust abandons.',
+  },
+  {
+    id: 'x-1-05', domain: '1.0', topic: 'aaa', objective: '1.2',
+    question: 'An auditor asks which system records exactly what each administrator did while logged in. Which part of AAA does this?',
+    choices: [ 'Authorization', 'Accounting', 'Attestation','Authentication'],
+    answer: 1,
+    explanation: 'Accounting is the record of activity. Authentication proved who they were at login and authorization decided what they could reach, but neither one keeps the log afterwards.',
+  },
+  {
+    id: 'x-1-06', domain: '1.0', topic: 'change-management', objective: '1.3',
+    question: 'Which change management element most directly reduces the chance that an emergency change causes an unplanned outage in an unrelated system?',
+    choices: [ 'Backout plan','Maintenance window', 'Impact analysis', 'Version control'],
+    answer: 2,
+    explanation: 'Impact analysis is where you work out what else depends on this. The window controls when, version control tracks what changed, and the backout plan helps after it goes wrong. Only impact analysis addresses the unrelated system before the fact.',
+  },
+  {
+    id: 'x-1-07', domain: '1.0', topic: 'pki', objective: '1.4',
+    question: 'A web server presents a certificate. The browser needs to know whether it has been revoked, without downloading a large file from the CA on every visit. Which mechanism is being described?',
+    choices: [ 'Certificate pinning', 'Certificate signing request','Certificate Revocation List', 'OCSP stapling'],
+    answer: 3,
+    explanation: 'Stapling has the server attach a recent signed OCSP response to the handshake, so the client learns the status without contacting the CA. A CRL is the large downloaded file the question rules out. Pinning is about trusting one specific certificate, and a CSR is what you send to request one.',
+  },
+  {
+    id: 'x-1-08', domain: '1.0', topic: 'pki', objective: '1.4',
+    question: 'Why do most organizations keep their root CA offline and issue certificates from an intermediate CA?',
     choices: [
+      'If an intermediate is compromised it can be revoked without invalidating every certificate ever issued',
+      'Root CAs cannot sign certificates directly',
+      'It is required by TLS 1.3',
+      'Intermediate CAs issue certificates faster'],
+    answer: 0,
+    explanation: 'Containment. Compromising a root means rebuilding the entire trust chain and replacing every certificate. An intermediate can be revoked and reissued while the root, which never touches the network, stays trusted.',
+  },
+  {
+    id: 'x-1-09', domain: '1.0', topic: 'symmetric-asymmetric', objective: '1.4',
+    question: 'A developer needs to store API keys so an application can retrieve and use them at runtime. Which approach is correct?',
+    choices: [
+      'Hash the keys before storing them',
+      'Store them in a secrets manager and retrieve them with a managed identity',
+      'Base64 encode them in the config file',
+      'Commit them to a private repository'],
+    answer: 1,
+    explanation: 'The application must recover the original value, which rules out hashing entirely, since hashes are one way. Base64 is encoding, not protection, and a private repository is still plaintext to anyone with access.',
+  },
+  {
+    id: 'x-1-10', domain: '1.0', topic: 'hashing', objective: '1.4',
+    question: 'Two different files produce the same hash value. What is this called, and what does it mean for the algorithm?',
+    choices: [
+      'Key stretching, which is expected behaviour',
+      'A birthday attack, which only affects encryption',
+      'A collision, and the algorithm should no longer be trusted for integrity',
+      'A salt, and the algorithm is working as designed'],
+    answer: 2,
+    explanation: 'A collision breaks the guarantee that a hash uniquely represents its input, which is why MD5 and SHA-1 are no longer acceptable for integrity or signatures. A birthday attack is the technique used to find collisions, not the collision itself.',
+  },
+  {
+    id: 'x-1-11', domain: '1.0', topic: 'obfuscation', objective: '1.4',
+    question: 'A development team needs realistic test data that behaves like production records but exposes no real customer values. Which technique fits best?',
+    choices: [ 'Hashing every field', 'Access control lists','Encryption at rest', 'Data masking or tokenization'],
+    answer: 3,
+    explanation: 'Masking or tokenization keeps the format and behaviour of the data while removing the real values, so applications still work. Encryption would need a key in the test environment, and hashing would break anything expecting a valid format.',
+  },
+
+  // =========================================================================
+  // 2.0 Threats, Vulnerabilities, and Mitigations (22%)
+  // =========================================================================
+  {
+    id: 'x-2-01', domain: '2.0', topic: 'threat-actors', objective: '2.1',
+    question: 'A former employee still has valid VPN credentials and uses them to delete production data two weeks after leaving. Which failure most directly enabled this?',
+    choices: [ 'Missing de-provisioning process', 'Lack of MFA', 'No intrusion detection','Weak password policy'],
+    answer: 0,
+    explanation: 'The credentials should have stopped working the day they left. De-provisioning as part of offboarding is the control. MFA would not help, because a departing employee still has their own second factor.',
+  },
+  {
+    id: 'x-2-02', domain: '2.0', topic: 'threat-actors', objective: '2.1',
+    question: 'A marketing team signs up for a file sharing service with a corporate card and starts storing customer lists there. Nobody in IT knows. What is the primary risk category?',
+    choices: ['Insider threat', 'Shadow IT', 'Supply chain attack', 'Hacktivism'],
+    answer: 1,
+    explanation: 'Shadow IT: sanctioned by nobody, monitored by nobody, and outside every control the organization has. There is no malicious intent, which is exactly why it is easy to miss and hard to inventory.',
+  },
+  {
+    id: 'x-2-03', domain: '2.0', topic: 'social-engineering', objective: '2.2',
+    question: 'An employee receives a text message claiming to be from the CEO, asking them to buy gift cards urgently and send the codes. Which two techniques are combined here?',
+    choices: [ 'Phishing and typosquatting', 'Whaling and tailgating','Smishing and impersonation', 'Vishing and pretexting'],
+    answer: 2,
+    explanation: 'The channel is SMS, which makes it smishing, and the attacker is pretending to be a specific person, which is impersonation. Whaling would mean the CEO is the target, not the disguise.',
+  },
+  {
+    id: 'x-2-04', domain: '2.0', topic: 'social-engineering', objective: '2.2',
+    question: 'An attacker walks in behind an employee who politely holds the door open. What is this, and what control addresses it?',
+    choices: [
+      'Piggybacking, addressed by a longer password policy',
+      'Pretexting, addressed by MFA',
+      'Shoulder surfing, addressed by privacy screens',
+      'Tailgating, addressed by an access control vestibule'],
+    answer: 3,
+    explanation: 'Tailgating is following someone through a controlled door. An access control vestibule admits one person at a time and physically prevents it. Some sources distinguish piggybacking as the version where the employee knowingly consents.',
+  },
+  {
+    id: 'x-2-05', domain: '2.0', topic: 'vulnerability-types', objective: '2.3',
+    question: 'A monthly scan flags a critical flaw in a library used by an internally developed application. The library came from a public package repository. Which vulnerability category is this?',
+    choices: [ 'Supply chain', 'Zero-day', 'Cryptographic','Misconfiguration'],
+    answer: 0,
+    explanation: 'Third-party code pulled into your product is supply chain risk. It is not a zero-day because the flaw is already known and scanned for, which is precisely why a software bill of materials matters.',
+  },
+  {
+    id: 'x-2-06', domain: '2.0', topic: 'vulnerability-types', objective: '2.3',
+    question: 'A user installs an application on a company phone from outside the official app store. What is this called, and what is the main risk?',
+    choices: [
+      'Jailbreaking, which removes the passcode',
+      'Sideloading, which bypasses the vetting the official store performs',
+      'Rooting, which disables encryption',
+      'Tethering, which exposes the cellular connection'],
+    answer: 1,
+    explanation: 'Sideloading installs from outside the store, so the app skipped whatever review the store does. Jailbreaking and rooting are heavier: they remove the operating system restrictions themselves.',
+  },
+  {
+    id: 'x-2-07', domain: '2.0', topic: 'web-attacks', objective: '2.3',
+    question: 'A web form passes user input straight into a database query. Which single change fixes the underlying flaw?',
+    choices: [ 'Encrypting the database at rest','Input length limits', 'Parameterized queries', 'A stronger WAF ruleset'],
+    answer: 2,
+    explanation: 'Parameterized queries separate the command from the data, so input can never be executed as SQL. A WAF is a useful compensating control but it filters symptoms, and encryption at rest does nothing about a query the application runs itself.',
+  },
+  {
+    id: 'x-2-08', domain: '2.0', topic: 'web-attacks', objective: '2.3',
+    question: 'An application accepts a filename parameter and a user submits ../../etc/passwd. What is being attempted?',
+    choices: [ 'Cross-site scripting', 'Buffer overflow','SQL injection', 'Directory traversal'],
+    answer: 3,
+    explanation: 'Path notation used to climb out of the intended folder is directory traversal. The fix is to canonicalize the path and validate it against an allow list, not to filter for the literal dot-dot-slash string, which is easy to encode around.',
+  },
+  {
+    id: 'x-2-09', domain: '2.0', topic: 'malware', objective: '2.4',
+    question: 'A workstation shows an unexpected outbound connection to an unfamiliar host every 60 seconds, carrying very little data. What is the most likely explanation?',
+    choices: [ 'Command and control beaconing', 'A DDoS attack against the workstation', 'Normal software update checking','Ransomware encrypting files'],
+    answer: 0,
+    explanation: 'Regular, low-volume outbound connections on a fixed interval is classic beaconing: the implant checking in for instructions. Ransomware would show heavy local disk activity instead, and update checks would go to a known vendor domain.',
+  },
+  {
+    id: 'x-2-10', domain: '2.0', topic: 'malware', objective: '2.4',
+    question: 'Users report that a free utility they installed works as advertised, but the security team finds it also opened a persistent remote access channel. What is this?',
+    choices: ['Worm', 'Trojan', 'Rootkit', 'Logic bomb'],
+    answer: 1,
+    explanation: 'A trojan does something useful so the user installs it willingly, while carrying a hidden payload. There was no self-propagation, so it is not a worm, and nothing here says it hides itself at kernel level.',
+  },
+  {
+    id: 'x-2-11', domain: '2.0', topic: 'malware', objective: '2.4',
+    question: 'Which malware type is specifically designed to log everything typed on a keyboard?',
+    choices: [ 'Bloatware', 'Potentially unwanted program','Keylogger', 'Rootkit'],
+    answer: 2,
+    explanation: 'A keylogger captures keystrokes and is often bundled inside other malware. Bloatware is unwanted preinstalled software rather than an attack tool, though it does expand attack surface.',
+  },
+  {
+    id: 'x-2-12', domain: '2.0', topic: 'network-attacks', objective: '2.4',
+    question: 'An attacker on the same LAN sends forged replies so that traffic bound for the default gateway comes to their machine first. What is this?',
+    choices: [ 'MAC flooding', 'Session hijacking','DNS poisoning', 'ARP poisoning'],
+    answer: 3,
+    explanation: 'Forged replies mapping the gateway IP to the attacker MAC is ARP poisoning, and it sets up an on-path attack. It only works inside one broadcast domain, which is why dynamic ARP inspection is a switch-level control.',
+  },
+  {
+    id: 'x-2-13', domain: '2.0', topic: 'network-attacks', objective: '2.4',
+    question: 'A small number of attacker machines generate an enormous flood by sending spoofed requests to open DNS resolvers, which then reply to the victim. What is this technique called?',
+    choices: ['Reflection and amplification', 'On-path attack', 'Credential replay', 'SYN flood'],
+    answer: 0,
+    explanation: 'Reflection uses a third party to send the traffic and amplification means the reply is far larger than the request. Spoofing the victim address is what makes the responses land on them.',
+  },
+  {
+    id: 'x-2-14', domain: '2.0', topic: 'password-attacks', objective: '2.4',
+    question: 'An attacker obtains a database of password hashes and compares them against a precomputed table of hash values. Which defence specifically defeats this?',
+    choices: ['Account lockout', 'Salting', 'MFA', 'Password expiration'],
+    answer: 1,
+    explanation: 'A precomputed table is a rainbow table, and a unique random salt per password makes those tables useless because the same password no longer produces a known hash. Lockout does not apply, because this is happening offline.',
+  },
+  {
+    id: 'x-2-15', domain: '2.0', topic: 'password-attacks', objective: '2.4',
+    question: 'Which control best reduces the impact of credential stuffing against a public web application?',
+    choices: [
+      'Blocking traffic from foreign countries',
+      'Requiring password changes every 30 days',
+      'Multifactor authentication',
+      'Longer minimum password length'],
+    answer: 2,
+    explanation: 'Stuffing works because the password is genuinely correct, reused from another breach. A second factor makes a correct password insufficient. Rotation and length do nothing once the current password is already leaked and valid.',
+  },
+  {
+    id: 'x-2-16', domain: '2.0', topic: 'wireless-attacks', objective: '2.4',
+    question: 'Clients keep getting disconnected from the corporate wireless and then reconnect to an access point with the same name but a different MAC address. What is happening?',
+    choices: [
+      'A misconfigured DHCP scope',
+      'A rogue DHCP server',
+      'Interference on the channel',
+      'A deauthentication attack driving clients onto an evil twin'],
+    answer: 3,
+    explanation: 'Forced disconnection followed by reconnection to a cloned SSID is the deauth plus evil twin pair. The deauth frames push clients off the real AP, and the twin catches them. Management frame protection in WPA3 addresses the deauth half.',
+  },
+  {
+    id: 'x-2-17', domain: '2.0', topic: 'network-attacks', objective: '2.4',
+    question: 'A stolen session cookie lets an attacker act as a logged-in user without ever knowing the password. Which control most directly limits the damage?',
+    choices: [
+      'Short session timeouts and secure cookie flags',
+      'Full disk encryption',
+      'Network segmentation',
+      'Password complexity requirements'],
+    answer: 0,
+    explanation: 'The password is irrelevant once a valid session token is stolen. Shorter sessions shrink the window, and the Secure, HttpOnly and SameSite cookie flags make the token much harder to steal in the first place.',
+  },
+  {
+    id: 'x-2-18', domain: '2.0', topic: 'mitigations', objective: '2.5',
+    question: 'A retailer wants to keep its point-of-sale terminals from reaching anything on the corporate network except the payment processor. Which mitigation is this?',
+    choices: ['Application allow listing', 'Segmentation', 'Patching', 'Encryption'],
+    answer: 1,
+    explanation: 'Restricting what a group of systems may talk to is segmentation. It is also the specific control PCI DSS leans on to keep the cardholder data environment small.',
+  },
+  {
+    id: 'x-2-19', domain: '2.0', topic: 'mitigations', objective: '2.5',
+    question: 'A server is being retired. What is the correct final step from a security perspective?',
+    choices: [
+      'Disconnect the network cable',
+      'Power it off and leave it racked',
+      'Decommission it formally: remove it from inventory, revoke its credentials and certificates, and sanitize its storage',
+      'Reimage it and leave it on the network as a spare'],
+    answer: 2,
+    explanation: 'Decommissioning is a process, not a power switch. A forgotten server with live credentials and stale software is exactly the kind of asset that gets found by an attacker rather than by you.',
+  },
+  {
+    id: 'x-2-20', domain: '2.0', topic: 'vulnerability-types', objective: '2.3',
+    question: 'A cloud storage container holding customer files is discovered to be readable by anyone on the internet. Which vulnerability type is this?',
+    choices: [ 'Supply chain', 'Cryptographic','Zero-day', 'Misconfiguration'],
+    answer: 3,
+    explanation: 'No software flaw was involved. The product worked exactly as configured, and the configuration was wrong. Misconfiguration is consistently one of the most common causes of real cloud breaches.',
+  },
+
+  // =========================================================================
+  // 3.0 Security Architecture (18%)
+  // =========================================================================
+  {
+    id: 'x-3-01', domain: '3.0', topic: 'security-zones', objective: '3.2',
+    question: 'A company hosts a public web server that must be reachable from the internet but must never initiate connections into the internal LAN. Where does it belong?',
+    choices: [
+      'In a screened subnet',
       'On the guest wireless network',
       'Directly on the internet with a host firewall',
-      'On the internal LAN with port forwarding',
-      'In a screened subnet'],
-    answer: 3,
-    explanation:
-      'A screened subnet, the term that replaced DMZ, exists exactly for this: reachable from outside, isolated from inside. Port forwarding to an internal host puts the attacker inside the LAN the moment the server falls.',
-  },
-  {
-    id: 'ex-3-02',
-    domain: '3.0',
-    topic: 'resilience',
-    objective: '3.4',
-    question:
-      'An organization wants to validate its disaster recovery plan without disrupting production or committing significant staff time. Which test fits?',
-    choices: [ 'Tabletop exercise', 'Parallel processing test', 'Full interruption test','Failover test'],
+      'On the internal LAN with port forwarding'],
     answer: 0,
-    explanation:
-      'A tabletop is a discussion. People walk through the plan in a room, nothing technical moves, so there is no production risk and the cost is low. A full interruption test is the opposite end: most realistic, most disruptive.',
+    explanation: 'A screened subnet, the term that replaced DMZ, exists exactly for this: reachable from outside, isolated from inside. Port forwarding to an internal host puts the attacker inside the LAN the moment the server falls.',
   },
   {
-    id: 'ex-4-01',
-    domain: '4.0',
-    topic: 'vulnerability-management',
-    objective: '4.3',
-    question:
-      'A vulnerability scanner reports a critical finding on a server. Investigation shows the affected service is not installed at all. How should this be recorded?',
+    id: 'x-3-02', domain: '3.0', topic: 'security-zones', objective: '3.2',
+    question: 'Administrators must reach production servers only through one hardened, heavily logged host. What is that host called?',
+    choices: ['Proxy server', 'Jump server', 'Load balancer', 'Reverse proxy'],
+    answer: 1,
+    explanation: 'A jump server, sometimes called a bastion host, is the single controlled entry point into a sensitive zone. Concentrating access there means one place to harden, monitor, and audit.',
+  },
+  {
+    id: 'x-3-03', domain: '3.0', topic: 'firewalls', objective: '3.2',
+    question: 'Which firewall type can make decisions based on the application and the user identity, not just IP addresses and ports?',
+    choices: ['Packet filtering firewall', 'Stateful firewall', 'Next-generation firewall', 'Screened subnet'],
+    answer: 2,
+    explanation: 'An NGFW adds application awareness, user identity, and usually deep packet inspection. A stateful firewall tracks connections but still reasons in terms of addresses and ports.',
+  },
+  {
+    id: 'x-3-04', domain: '3.0', topic: 'firewalls', objective: '3.2',
+    question: 'What is the correct final entry in a well-built firewall rule set?',
+    choices: [ 'A logging rule only', 'A rule permitting management traffic','Permit any any', 'An implicit or explicit deny all'],
+    answer: 3,
+    explanation: 'Deny by default. Most firewalls have an implicit deny at the end already, and writing it explicitly means you can log what it drops. Ordering matters too: the first matching rule wins, so a broad permit near the top silently disables everything below it.',
+  },
+  {
+    id: 'x-3-05', domain: '3.0', topic: 'vpn-tunneling', objective: '3.2',
+    question: 'A remote-access VPN is configured so only traffic bound for corporate resources goes through the tunnel, while everything else goes straight out to the internet. What is this called, and what is the tradeoff?',
+    choices: [
+      'Split tunnel, and internet traffic bypasses corporate inspection',
+      'Site-to-site VPN, and it cannot be monitored',
+      'Transport mode, and it exposes the payload',
+      'Full tunnel, and it increases bandwidth costs'],
+    answer: 0,
+    explanation: 'Split tunnelling is faster and cheaper because only corporate traffic crosses the VPN, but everything else escapes your web filtering, DLP, and logging. Full tunnel sends it all through you at a bandwidth cost.',
+  },
+  {
+    id: 'x-3-06', domain: '3.0', topic: 'vpn-tunneling', objective: '3.2',
+    question: 'Which IPsec mode encrypts the entire original packet, including its header, and is used for site-to-site VPNs?',
+    choices: ['Transport mode', 'Tunnel mode', 'Aggressive mode', 'Main mode'],
+    answer: 1,
+    explanation: 'Tunnel mode wraps the whole original packet inside a new one, so the internal addressing is hidden. Transport mode protects only the payload and leaves the original header visible, which suits host-to-host traffic.',
+  },
+  {
+    id: 'x-3-07', domain: '3.0', topic: 'ids-ips', objective: '3.2',
+    question: 'A detection system flags unusual behaviour that does not match any known signature. Which detection method is in use?',
+    choices: [ 'Heuristic allow listing','Signature-based', 'Anomaly-based', 'Rule-based'],
+    answer: 2,
+    explanation: 'Anomaly-based detection learns normal and alerts on deviation, so it can catch novel attacks. The cost is more false positives, especially during the learning period or after a legitimate change in behaviour.',
+  },
+  {
+    id: 'x-3-08', domain: '3.0', topic: 'cloud-models', objective: '3.1',
+    question: 'A company runs an application across two cloud providers so an outage at one does not take the service down. What is this an example of?',
+    choices: [ 'Containerization', 'Serverless architecture','Hybrid cloud', 'Multi-cloud for platform diversity'],
+    answer: 3,
+    explanation: 'Multi-cloud spreads risk across providers. Hybrid means mixing cloud with on-premises, which is a different arrangement solving a different problem.',
+  },
+  {
+    id: 'x-3-09', domain: '3.0', topic: 'cloud-models', objective: '3.1',
+    question: 'Which characteristic of an industrial control system most limits normal patching?',
+    choices: [
+      'Availability requirements and vendor certification mean downtime and changes are tightly restricted',
+      'ICS devices cannot run any software',
+      'They are always air gapped',
+      'ICS devices have no network connectivity'],
+    answer: 0,
+    explanation: 'These systems run continuous physical processes and are often vendor certified as a fixed configuration, so you cannot simply reboot them on Patch Tuesday. That is why compensating controls like segmentation carry the load in ICS and SCADA environments.',
+  },
+  {
+    id: 'x-3-10', domain: '3.0', topic: 'cloud-models', objective: '3.1',
+    question: 'What is the primary security concern with a serverless architecture?',
+    choices: [
+      'The customer must patch the underlying OS',
+      'Visibility and logging are limited, and the function code plus its permissions become the main attack surface',
+      'Serverless cannot use encryption',
+      'Functions cannot be access controlled'],
+    answer: 1,
+    explanation: 'The provider handles the OS and runtime, so your responsibility narrows to the code, its dependencies, and the permissions the function runs with. Over-permissioned functions and limited visibility are the recurring problems.',
+  },
+  {
+    id: 'x-3-11', domain: '3.0', topic: 'data-protection', objective: '3.3',
+    question: 'A company must ensure that data about European customers stays within the European Union. Which concept drives this requirement?',
+    choices: [ 'Data retention','Data classification', 'Data sovereignty', 'Data masking'],
+    answer: 2,
+    explanation: 'Sovereignty means the data is subject to the laws of the country it physically sits in, which turns cloud region selection into a compliance decision. Geographic restrictions are the control that enforces it.',
+  },
+  {
+    id: 'x-3-12', domain: '3.0', topic: 'data-protection', objective: '3.3',
+    question: 'Which data classification would typically apply to a manufacturing process that gives the company its competitive advantage?',
+    choices: [ 'Regulated', 'Private','Public', 'Trade secret or intellectual property'],
+    answer: 3,
+    explanation: 'A competitive advantage protected by secrecy is a trade secret. Regulated data is data a law or standard governs, like cardholder or health data, which is a different reason for the same level of care.',
+  },
+  {
+    id: 'x-3-13', domain: '3.0', topic: 'data-states', objective: '3.3',
+    question: 'A database is encrypted at rest and all connections use TLS. Where does the data remain exposed?',
+    choices: [ 'In use, decrypted in server memory', 'In backups','In transit', 'At rest'],
+    answer: 0,
+    explanation: 'Rest and transit are both covered here. In use is the gap, because the database has to decrypt records into memory to work on them. Secure enclaves and confidential computing are the emerging answers.',
+  },
+  {
+    id: 'x-3-14', domain: '3.0', topic: 'resilience', objective: '3.4',
+    question: 'A business needs a recovery site that can take over within a few hours, without paying for a fully live duplicate environment. Which site type fits?',
+    choices: ['Hot site', 'Warm site', 'Cold site', 'Mobile site'],
+    answer: 1,
+    explanation: 'Warm sits in the middle: hardware and connectivity are ready, data needs restoring. Hot is minutes and most expensive, cold is an empty room and takes weeks.',
+  },
+  {
+    id: 'x-3-15', domain: '3.0', topic: 'backups', objective: '3.4',
+    question: 'Ransomware encrypts a file server and also reaches the network share holding the backups. Which backup practice would have prevented losing both?',
+    choices: [
+      'Using differential instead of incremental backups',
+      'Running backups more frequently',
+      'Keeping an offline or immutable copy',
+      'Compressing the backups'],
+    answer: 2,
+    explanation: 'If the backup is reachable and writable from the compromised network, it gets encrypted with everything else. Offline, air-gapped, or immutable copies are the specific answer to ransomware, which is why modern advice extends 3-2-1 with a "one offline" rule.',
+  },
+  {
+    id: 'x-3-16', domain: '3.0', topic: 'resilience', objective: '3.4',
+    question: 'What does a UPS provide that a backup generator does not?',
+    choices: [
+      'Protection against network outages',
+      'Cooling for the server room',
+      'Indefinite runtime during a long outage',
+      'Instant power with no gap, covering the seconds before a generator starts'],
+    answer: 3,
+    explanation: 'A UPS bridges the gap. Generators take time to start and stabilize, and a UPS carries the load through that window while also smoothing sags and spikes. Generators handle the long outage, so most data centres use both.',
+  },
+
+  // =========================================================================
+  // 4.0 Security Operations (28%)
+  // =========================================================================
+  {
+    id: 'x-4-01', domain: '4.0', topic: 'hardening', objective: '4.1',
+    question: 'A server is deployed from a hardened image, but six months later it no longer matches the standard. What is this called?',
+    choices: [ 'Configuration drift', 'Shadow IT', 'Resource reuse','Technical debt'],
+    answer: 0,
+    explanation: 'Drift is the gradual divergence from the baseline as people make changes over time. It is why the maintain step exists: deploying a baseline once and never checking it is not hardening.',
+  },
+  {
+    id: 'x-4-02', domain: '4.0', topic: 'wireless-security', objective: '4.1',
+    question: 'An organization is replacing WPA2-Personal on its corporate wireless. Which option provides per-user credentials and centralized authentication?',
+    choices: [
+      'WPA3-Personal with SAE',
+      'WPA3-Enterprise with 802.1X and RADIUS',
+      'WPA2 with a longer pre-shared key',
+      'Open authentication with a captive portal'],
+    answer: 1,
+    explanation: 'Per-user credentials means enterprise mode. The supplicant is the client, the access point is the authenticator, and RADIUS is the authentication server. WPA3-Personal still uses one shared passphrase, so it cannot identify individuals.',
+  },
+  {
+    id: 'x-4-03', domain: '4.0', topic: 'wireless-security', objective: '4.1',
+    question: 'What does SAE in WPA3-Personal specifically defend against?',
+    choices: [
+      'MAC address spoofing',
+      'Rogue access points',
+      'Offline dictionary attacks against a captured handshake',
+      'Deauthentication frames'],
+    answer: 2,
+    explanation: 'WPA2 let an attacker capture the four-way handshake and grind the passphrase offline. SAE derives the key with a Diffie-Hellman style exchange so there is nothing useful to capture, and it adds forward secrecy.',
+  },
+  {
+    id: 'x-4-04', domain: '4.0', topic: 'wireless-security', objective: '4.1',
+    question: 'Before deploying wireless in a new warehouse, the team walks the building measuring signal strength and interference. What is this called?',
+    choices: [ 'Penetration test', 'Vulnerability scan', 'War driving','Site survey'],
+    answer: 3,
+    explanation: 'A site survey plans coverage, channel allocation, and access point placement, and it usually produces a heat map. War driving is the same measuring activity done by an outsider from a vehicle.',
+  },
+  {
+    id: 'x-4-05', domain: '4.0', topic: 'mobile-security', objective: '4.1',
+    question: 'A company issues phones it owns but allows employees to use them for personal calls and apps. Which deployment model is this?',
+    choices: [ 'COPE', 'CYOD', 'VDI','BYOD'],
+    answer: 0,
+    explanation: 'Corporate-owned, personally enabled. The company owns and controls the device but permits personal use. CYOD is also company-owned, with the twist that the employee picks from an approved list.',
+  },
+  {
+    id: 'x-4-06', domain: '4.0', topic: 'application-security', objective: '4.1',
+    question: 'A vendor digitally signs its software installer. What does that signature prove?',
+    choices: [
+      'The software contains no vulnerabilities',
+      'The publisher is who they claim to be and the file has not been altered since signing',
+      'The software has been scanned for malware',
+      'The software will run without administrator rights'],
+    answer: 1,
+    explanation: 'Code signing gives you authenticity and integrity, nothing more. Signed malware exists: a stolen or fraudulently obtained certificate produces a valid signature on a malicious file.',
+  },
+  {
+    id: 'x-4-07', domain: '4.0', topic: 'application-security', objective: '4.1',
+    question: 'A security team runs suspicious attachments in an isolated environment to observe their behaviour before allowing them through. What is this?',
+    choices: [ 'Fuzzing', 'Containerization','Sandboxing', 'Static code analysis'],
+    answer: 2,
+    explanation: 'A sandbox runs the sample somewhere it cannot cause harm and watches what it does. That is dynamic analysis. Static analysis would inspect the file without running it.',
+  },
+  {
+    id: 'x-4-08', domain: '4.0', topic: 'asset-management', objective: '4.2',
+    question: 'A laptop containing regulated data is being disposed of. The organization needs proof for auditors that the data is gone. What is required?',
+    choices: [
+      'A quick format of the drive',
+      'Removal from the asset inventory',
+      'A screenshot of the empty recycle bin',
+      'Sanitization or destruction, plus a certificate documenting it'],
+    answer: 3,
+    explanation: 'The disposal has to be defensible, so you need the act plus the evidence. Certification is the documented proof, often from a third-party disposal vendor, and it is what an auditor actually asks to see.',
+  },
+  {
+    id: 'x-4-09', domain: '4.0', topic: 'asset-management', objective: '4.2',
+    question: 'What is the security purpose of assigning an owner to every asset?',
+    choices: [
+      'To make someone accountable for its classification, access, and lifecycle decisions',
+      'To speed up procurement',
+      'To satisfy insurance requirements',
+      'To decide who pays for it'],
+    answer: 0,
+    explanation: 'Accountability. Without a named owner, nobody decides how sensitive the asset is, who should reach it, or when it retires, so those decisions do not get made at all.',
+  },
+  {
+    id: 'x-4-10', domain: '4.0', topic: 'vulnerability-management', objective: '4.3',
+    question: 'A vulnerability scanner reports a critical finding on a server. Investigation shows the affected service is not installed at all. How should this be recorded?',
     choices: ['True positive', 'False positive', 'False negative', 'True negative'],
     answer: 1,
-    explanation:
-      'The scanner alarmed on something that is not there, so it is a false positive. A false negative is the dangerous one: a real vulnerability the scan missed. Credentialed scans reduce false positives because the scanner can check versions directly instead of guessing from a banner.',
+    explanation: 'The scanner alarmed on something that is not there. A false negative is the dangerous one: a real vulnerability the scan missed. Credentialed scans reduce false positives because the scanner checks versions directly instead of guessing from a banner.',
   },
   {
-    id: 'ex-4-02',
-    domain: '4.0',
-    topic: 'incident-response',
-    objective: '4.8',
-    question:
-      'Malware is confirmed on twelve workstations and is spreading over the network. Which action comes next?',
+    id: 'x-4-11', domain: '4.0', topic: 'vulnerability-management', objective: '4.3',
+    question: 'After patching a set of servers, what step completes the vulnerability management cycle?',
     choices: [
-      'Restore the machines from last night\'s backups',
-      'Reimage all twelve machines immediately',
-      'Isolate the affected machines from the network',
-      'Write the lessons learned report'],
+      'Updating the risk appetite',
+      'Closing the ticket',
+      'Rescanning to validate that the remediation actually worked',
+      'Notifying the vendor'],
     answer: 2,
-    explanation:
-      'Containment comes before eradication, every time. Stop the spread first. Reimaging is eradication and restoring is recovery, and both come later. Doing them first also destroys the evidence you would need to work out how it started.',
+    explanation: 'Validation. A patch that failed to install, or a service that needed a restart it never got, still leaves you exposed. Rescanning, audit, and verification are the named validation activities.',
   },
   {
-    id: 'ex-4-03',
-    domain: '4.0',
-    topic: 'forensics',
-    objective: '4.9',
-    question:
-      'An investigator documents every person who handled a seized drive, with dates, times, and signatures. What does this establish?',
-    choices: [ 'Non-repudiation', 'Due diligence','Legal hold', 'Chain of custody'],
+    id: 'x-4-12', domain: '4.0', topic: 'vulnerability-management', objective: '4.3',
+    question: 'A company cannot patch a critical system before a regulatory deadline and formally records a documented decision to run it as-is for 90 days. What is this?',
+    choices: [ 'Risk avoidance', 'A zero-day','A false positive', 'An exception with a compensating control'],
     answer: 3,
-    explanation:
-      'An unbroken record of who had the evidence and when is the chain of custody, and a gap in it can make the evidence inadmissible. A legal hold is the earlier instruction to stop destroying relevant data.',
+    explanation: 'Exceptions and exemptions are a legitimate, documented part of vulnerability response, provided they are time bound, approved, and paired with compensating controls. Undocumented, they are just an unpatched system.',
   },
   {
-    id: 'ex-5-01',
-    domain: '5.0',
-    topic: 'risk-management',
-    objective: '5.2',
-    question:
-      'A company buys cyber insurance to cover losses from a breach it cannot economically prevent. Which risk strategy is this?',
-    choices: [ 'Risk transference', 'Risk acceptance','Risk avoidance', 'Risk mitigation'],
+    id: 'x-4-13', domain: '4.0', topic: 'vulnerability-management', objective: '4.3',
+    question: 'Which vulnerability identification method involves paying external researchers for findings they report?',
+    choices: [ 'Bug bounty program', 'Vulnerability scanning', 'System audit','Penetration testing'],
     answer: 0,
-    explanation:
-      'Insurance moves the financial impact to someone else, which is transference. Note that it does not remove the risk: the breach can still happen, and reputational damage does not transfer. Avoidance would mean not doing the risky activity at all.',
+    explanation: 'A bug bounty pays per valid finding and runs continuously with many participants. A penetration test is a scoped engagement with a defined team, timeframe, and rules of engagement.',
   },
   {
-    id: 'ex-5-02',
-    domain: '5.0',
-    topic: 'compliance-privacy',
-    objective: '5.4',
-    question:
-      'Under privacy regulation, which party determines the purposes and means of processing personal data?',
-    choices: ['Data processor', 'Data controller', 'Data custodian', 'Data subject'],
+    id: 'x-4-14', domain: '4.0', topic: 'siem-soar', objective: '4.4',
+    question: 'Log sources across the estate use different clocks, making it impossible to build a reliable timeline during an investigation. What fixes this?',
+    choices: ['Log aggregation', 'Consistent NTP time synchronization', 'Log archiving', 'Alert tuning'],
     answer: 1,
-    explanation:
-      'The controller decides why and how data gets processed. The processor only acts on the controller\'s instructions, which is usually the vendor. The data subject is the person the data is about, and the custodian is the technical caretaker inside the organization.',
+    explanation: 'Correlation depends on trustworthy timestamps. Without synchronized clocks the SIEM cannot order events across systems, and the timeline that investigations depend on falls apart. Skewed clocks also break Kerberos and certificate validation.',
+  },
+  {
+    id: 'x-4-15', domain: '4.0', topic: 'siem-soar', objective: '4.4',
+    question: 'Which tool would you use to check systems against a standardized security benchmark automatically?',
+    choices: [ 'Packet analyzer', 'SNMP trap receiver','SCAP-compliant scanner', 'NetFlow collector'],
+    answer: 2,
+    explanation: 'The Security Content Automation Protocol lets benchmarks like CIS or DISA STIGs be expressed in a machine-readable form so a scanner can check compliance automatically and repeatably.',
+  },
+  {
+    id: 'x-4-16', domain: '4.0', topic: 'siem-soar', objective: '4.4',
+    question: 'What does NetFlow data tell you that a full packet capture does not?',
+    choices: [
+      'The decrypted payload of TLS sessions',
+      'Which user was logged in',
+      'The exact contents of each conversation',
+      'A compact summary of who talked to whom, when, and how much, which is practical to keep long term'],
+    answer: 3,
+    explanation: 'Flow data is metadata, not content, so it is small enough to retain for months. A full capture has everything but is far too large to keep for long, which is why investigations usually start with flow data.',
+  },
+  {
+    id: 'x-4-17', domain: '4.0', topic: 'firewalls', objective: '4.5',
+    question: 'A company wants to stop employees reaching known malicious domains, without deploying software on every endpoint. What is the simplest approach?',
+    choices: [ 'DNS filtering', 'Full disk encryption', 'Port security','Host-based firewall rules'],
+    answer: 0,
+    explanation: 'DNS filtering blocks resolution at the resolver, so it protects every device that uses it with nothing installed. It is cheap and broad, though it can be bypassed by a device using its own DNS or DNS over HTTPS.',
+  },
+  {
+    id: 'x-4-18', domain: '4.0', topic: 'endpoint-security', objective: '4.5',
+    question: 'A security team wants to see the sequence of process launches on an endpoint after an alert, and roll back the changes. Which capability provides this?',
+    choices: ['Signature-based antivirus', 'EDR', 'Host firewall', 'DLP agent'],
+    answer: 1,
+    explanation: 'EDR records endpoint behaviour continuously so you can reconstruct what happened and respond, including isolation and rollback. Antivirus tells you a file matched a signature and stops there.',
+  },
+  {
+    id: 'x-4-19', domain: '4.0', topic: 'email-security', objective: '4.5',
+    question: 'Which email authentication mechanism uses a cryptographic signature added by the sending mail server?',
+    choices: [ 'S/MIME','SPF', 'DKIM', 'DMARC'],
+    answer: 2,
+    explanation: 'DKIM signs the message with a private key and publishes the public key in DNS, so a receiver can verify the message was not altered. SPF is a list of permitted sending IPs, and DMARC ties the two together with a policy.',
+  },
+  {
+    id: 'x-4-20', domain: '4.0', topic: 'secure-protocols', objective: '4.5',
+    question: 'An organization must send syslog data across an untrusted link. UDP 514 is currently in use. What should change?',
+    choices: [
+      'Encrypt the log files at rest instead',
+      'Increase the UDP buffer size',
+      'Move to TCP 514 for reliability',
+      'Use TLS-protected syslog, commonly on TCP 6514'],
+    answer: 3,
+    explanation: 'Plain syslog is unencrypted regardless of transport, so TCP alone only fixes reliability. TLS syslog protects the data in transit, and 6514 is the conventional port for it.',
+  },
+  {
+    id: 'x-4-21', domain: '4.0', topic: 'endpoint-security', objective: '4.5',
+    question: 'Which Linux capability enforces mandatory access control on processes and files at the kernel level?',
+    choices: [ 'SELinux', 'iptables', 'sudo','Group Policy'],
+    answer: 0,
+    explanation: 'SELinux applies labels and policy that even root cannot casually override, which is what makes it mandatory rather than discretionary. Group Policy is the Windows equivalent in spirit, iptables is firewalling, and sudo is privilege delegation.',
+  },
+  {
+    id: 'x-4-22', domain: '4.0', topic: 'access-control-models', objective: '4.6',
+    question: 'A new employee joins the finance team and is added to one group, which grants exactly the access their peers have. Which access control model is in use?',
+    choices: ['Discretionary', 'Role-based', 'Attribute-based', 'Mandatory'],
+    answer: 1,
+    explanation: 'Permissions attached to a role, with people placed into roles, is RBAC. It scales well because you manage the role once instead of managing each person, and it makes joiners and movers straightforward.',
+  },
+  {
+    id: 'x-4-23', domain: '4.0', topic: 'authentication', objective: '4.6',
+    question: 'Which of these is an example of "something you are"?',
+    choices: [ 'A one-time code sent by SMS','A hardware token', 'A fingerprint', 'A PIN'],
+    answer: 2,
+    explanation: 'Biometrics are inherence, meaning something you are. The token and the SMS code are both something you have, and a PIN is something you know.',
+  },
+  {
+    id: 'x-4-24', domain: '4.0', topic: 'authentication', objective: '4.6',
+    question: 'A biometric system rejects a legitimate user. Which metric describes this, and what happens to it as sensitivity increases?',
+    choices: [
+      'Crossover error rate, and it falls to zero',
+      'False acceptance rate, and it falls to zero',
+      'False acceptance rate, and it rises',
+      'False rejection rate, and it rises'],
+    answer: 3,
+    explanation: 'Rejecting a legitimate user is a false rejection, and tightening sensitivity produces more of them while producing fewer false acceptances. The crossover error rate is where the two curves meet, and a lower CER means a better system overall.',
+  },
+  {
+    id: 'x-4-25', domain: '4.0', topic: 'federation-sso', objective: '4.6',
+    question: 'A user signs into a third-party application using their corporate identity provider, and the application receives an assertion confirming who they are. Which protocol is most likely in use?',
+    choices: [ 'SAML', 'Kerberos', 'LDAP','RADIUS'],
+    answer: 0,
+    explanation: 'SAML exchanges XML assertions between an identity provider and a service provider, which is the classic federated web SSO pattern. Kerberos handles authentication inside a domain and LDAP queries the directory.',
+  },
+  {
+    id: 'x-4-26', domain: '4.0', topic: 'automation', objective: '4.7',
+    question: 'What is the security benefit of automating user provisioning from the HR system?',
+    choices: [
+      'It eliminates the need for access reviews',
+      'Accounts are created and removed consistently, so leavers do not keep access',
+      'It removes the need for MFA',
+      'It guarantees least privilege automatically'],
+    answer: 1,
+    explanation: 'Consistency is the win, and the leaver case is where manual processes fail most often. It does not replace access reviews, and it only enforces least privilege if the roles it assigns were built that way.',
+  },
+  {
+    id: 'x-4-27', domain: '4.0', topic: 'automation', objective: '4.7',
+    question: 'A team automates its security workflows heavily. Which consideration should be documented as a risk?',
+    choices: [
+      'Reduced repetitive workload',
+      'Improved reaction time',
+      'The automation platform becoming a single point of failure',
+      'Enforced standard configurations'],
+    answer: 2,
+    explanation: 'The other three are benefits. The objectives explicitly list the downsides too: complexity, cost, single point of failure, technical debt, and ongoing supportability.',
+  },
+  {
+    id: 'x-4-28', domain: '4.0', topic: 'incident-response', objective: '4.8',
+    question: 'Malware is confirmed on twelve workstations and is spreading over the network. Which action comes next?',
+    choices: [
+      'Write the lessons learned report',
+      'Restore the machines from last night backups',
+      'Reimage all twelve machines immediately',
+      'Isolate the affected machines from the network'],
+    answer: 3,
+    explanation: 'Containment comes before eradication, every time. Stop the spread first. Reimaging is eradication and restoring is recovery, and doing either first also destroys the evidence you need to work out how it started.',
+  },
+  {
+    id: 'x-4-29', domain: '4.0', topic: 'incident-response', objective: '4.8',
+    question: 'After an incident is closed, the team meets to identify what allowed it to happen and what to change. Which phase is this, and what is the analysis called?',
+    choices: [
+      'Lessons learned, and root cause analysis',
+      'Preparation, and threat modelling',
+      'Eradication, and post-mortem containment',
+      'Recovery, and gap analysis'],
+    answer: 0,
+    explanation: 'Lessons learned is the final phase, and root cause analysis is the technique for finding the underlying failure rather than the immediate symptom. Skipping it is how organizations experience the same incident twice.',
+  },
+  {
+    id: 'x-4-30', domain: '4.0', topic: 'forensics', objective: '4.8',
+    question: 'Legal counsel notifies IT that litigation is anticipated and relevant data must not be deleted. What is this called?',
+    choices: ['Chain of custody', 'Legal hold', 'E-discovery', 'Data retention policy'],
+    answer: 1,
+    explanation: 'A legal hold suspends normal deletion and retention for the relevant data. E-discovery is the later process of producing it, and chain of custody tracks handling once evidence is collected.',
+  },
+  {
+    id: 'x-4-31', domain: '4.0', topic: 'forensics', objective: '4.9',
+    question: 'An investigator needs to prove that a forensic disk image is identical to the original drive. What should they do?',
+    choices: [
+      'Encrypt the image',
+      'Compare file counts',
+      'Hash both the source and the image and compare the values',
+      'Open both and compare timestamps'],
+    answer: 2,
+    explanation: 'Matching hashes prove the image is a bit-for-bit copy and that it has not changed since. This is also why acquisitions use a write blocker: touching the original would change its hash and undermine the evidence.',
+  },
+  {
+    id: 'x-4-32', domain: '4.0', topic: 'forensics', objective: '4.9',
+    question: 'Which log source would best show that a specific user account authenticated to a Windows domain controller at a given time?',
+    choices: [ 'NetFlow data','Firewall logs', 'Application logs', 'OS-specific security logs'],
+    answer: 3,
+    explanation: 'Windows security event logs record authentication events on the domain controller. Firewall logs show the connection existed and NetFlow shows volume and timing, but neither names the account.',
+  },
+  {
+    id: 'x-4-33', domain: '4.0', topic: 'hardening', objective: '4.1',
+    question: 'Which action would MOST reduce the attack surface of a newly deployed server?',
+    choices: [
+      'Disabling unnecessary services and closing unused ports',
+      'Installing an additional antivirus product',
+      'Increasing the password length requirement',
+      'Enabling verbose logging'],
+    answer: 0,
+    explanation: 'Attack surface is the set of things an attacker can reach. Every running service and open port is one more. Logging helps you see attacks and passwords protect accounts, but neither reduces what is exposed.',
+  },
+  {
+    id: 'x-4-34', domain: '4.0', topic: 'data-protection', objective: '4.5',
+    question: 'An organization wants to block sensitive files from being uploaded to personal cloud storage from managed laptops, including when working from home. Which deployment fits best?',
+    choices: [
+      'A network DLP appliance at the office perimeter',
+      'Endpoint DLP agents on the laptops',
+      'A firewall rule blocking cloud storage domains',
+      'Email gateway filtering'],
+    answer: 1,
+    explanation: 'Remote work is the deciding detail. A perimeter appliance never sees traffic from a laptop at home, and firewall rules only apply on your network. Endpoint agents travel with the device.',
+  },
+
+  // =========================================================================
+  // 5.0 Security Program Management and Oversight (20%)
+  // =========================================================================
+  {
+    id: 'x-5-01', domain: '5.0', topic: 'governance', objective: '5.1',
+    question: 'Which document would state that employees must not use company systems for personal business?',
+    choices: [ 'Incident response plan', 'Change management procedure','Acceptable use policy', 'Business continuity plan'],
+    answer: 2,
+    explanation: 'The AUP sets the rules for how staff may use company systems, and it is the document that gives disciplinary action a foundation. It is typically signed at onboarding.',
+  },
+  {
+    id: 'x-5-02', domain: '5.0', topic: 'governance', objective: '5.1',
+    question: 'A multinational adopts one security policy set applied identically in every country. Which governance structure is this?',
+    choices: [ 'Committee-based', 'Federated','Decentralized', 'Centralized'],
+    answer: 3,
+    explanation: 'Centralized governance means one authority sets policy for everyone. It gives consistency, at the cost of local flexibility. Decentralized lets business units set their own, which adapts better and drifts more.',
+  },
+  {
+    id: 'x-5-03', domain: '5.0', topic: 'governance', objective: '5.1',
+    question: 'Which role decides the classification of a dataset and who should have access to it?',
+    choices: [ 'Data owner', 'Data processor', 'Data subject','Data custodian'],
+    answer: 0,
+    explanation: 'The owner is the accountable business leader who makes those calls. The custodian implements and maintains the protections technically, the processor acts on a controller instructions, and the subject is the person the data describes.',
+  },
+  {
+    id: 'x-5-04', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'An organization decides a specific risk is small enough to live with and records that decision formally. Which strategy is this?',
+    choices: [ 'Avoidance', 'Acceptance','Mitigation', 'Transference'],
+    answer: 1,
+    explanation: 'Acceptance is a real, deliberate decision, not the absence of one. It belongs in the risk register with an owner and a review date, which is what separates it from simply ignoring the risk.',
+  },
+  {
+    id: 'x-5-05', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'A company decides not to launch a product line because the regulatory exposure is unacceptable. Which risk strategy is this?',
+    choices: [ 'Acceptance','Mitigation', 'Avoidance', 'Transference'],
+    answer: 2,
+    explanation: 'Avoidance removes the risk by not doing the activity at all. It is the only strategy that takes the risk to zero, and the only one that also gives up the associated benefit.',
+  },
+  {
+    id: 'x-5-06', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'An asset is worth $120,000. A fire would destroy 25 percent of it, and fires are expected once every 20 years. What is the ALE?',
+    choices: [ '$30,000', '$6,000', '$600,000','$1,500'],
+    answer: 3,
+    explanation: 'SLE = 120,000 x 0.25 = 30,000. ARO = 1 divided by 20 = 0.05. ALE = 30,000 x 0.05 = 1,500. Misreading "once every 20 years" as an ARO of 20 gives 600,000, which is why that distractor is there.',
+  },
+  {
+    id: 'x-5-07', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'What distinguishes risk appetite from risk tolerance?',
+    choices: [
+      'Appetite is the broad level of risk an organization is willing to pursue; tolerance is the acceptable variation around a specific risk',
+      'Appetite applies only to financial risk',
+      'Tolerance is set by regulators, appetite by the board',
+      'They are two names for the same thing'],
+    answer: 0,
+    explanation: 'Appetite is strategic and organization-wide, described as expansionary, conservative, or neutral. Tolerance is the narrower, practical threshold on a particular risk before action is required.',
+  },
+  {
+    id: 'x-5-08', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'A business impact analysis identifies that an order system must be restored within four hours and can lose at most 15 minutes of data. Which two metrics are these?',
+    choices: ['MTTR and MTBF', 'RTO and RPO', 'SLE and ALE', 'ARO and EF'],
+    answer: 1,
+    explanation: 'Four hours to restore is RTO, and 15 minutes of tolerable data loss is RPO. Both come out of the BIA, which feeds the disaster recovery plan rather than being the plan itself.',
+  },
+  {
+    id: 'x-5-09', domain: '5.0', topic: 'risk-management', objective: '5.2',
+    question: 'A quantitative risk analysis is proving difficult because reliable loss data does not exist for the scenario. What is the reasonable alternative?',
+    choices: [
+      'Transfer the risk automatically',
+      'Skip the analysis',
+      'Use qualitative analysis with defined likelihood and impact scales',
+      'Assume a 50 percent probability'],
+    answer: 2,
+    explanation: 'Qualitative analysis uses judgement-based scales such as high, medium, and low, plotted on a heat map. It is less precise than dollar figures but usable when trustworthy numbers do not exist, which is often.',
+  },
+  {
+    id: 'x-5-10', domain: '5.0', topic: 'third-party-risk', objective: '5.3',
+    question: 'Before signing with a cloud vendor, a company reviews the vendor financial stability, security certifications, and past breaches. What is this process called?',
+    choices: [ 'Attestation', 'Rules of engagement', 'Right to audit','Due diligence'],
+    answer: 3,
+    explanation: 'Due diligence is the investigation you do before entering the relationship. Vendor monitoring is the ongoing version once the contract is live, because a vendor that was fine at signing can degrade.',
+  },
+  {
+    id: 'x-5-11', domain: '5.0', topic: 'third-party-risk', objective: '5.3',
+    question: 'Which document defines the specific tasks, deliverables, and timelines for one piece of work under an existing master agreement?',
+    choices: [ 'SOW or work order', 'NDA', 'MOU','MSA'],
+    answer: 0,
+    explanation: 'The Master Service Agreement sets the overarching legal terms once, and each individual engagement hangs off it as a statement of work or work order. That structure avoids renegotiating the whole contract per project.',
+  },
+  {
+    id: 'x-5-12', domain: '5.0', topic: 'third-party-risk', objective: '5.3',
+    question: 'A company sends prospective vendors a standardized security questionnaire. What is the main limitation of relying on it alone?',
+    choices: [
+      'It takes too long to complete',
+      'The answers are self-reported and unverified',
+      'It only covers physical security',
+      'It is not legally binding'],
+    answer: 1,
+    explanation: 'A questionnaire is the vendor grading their own homework. It is a useful screen, but independent assessments, evidence of internal audits, and a right-to-audit clause are what let you verify the answers.',
+  },
+  {
+    id: 'x-5-13', domain: '5.0', topic: 'compliance-privacy', objective: '5.4',
+    question: 'A regulator requires an organization to formally state in writing that it complies with a standard, signed by an officer. What is this?',
+    choices: [ 'Audit', 'Penetration test','Attestation', 'Assessment'],
+    answer: 2,
+    explanation: 'Attestation is the formal declaration, and signing it puts accountability on a named person. An audit is the independent examination that usually supports it.',
+  },
+  {
+    id: 'x-5-14', domain: '5.0', topic: 'compliance-privacy', objective: '5.4',
+    question: 'A company keeps customer records for exactly seven years and then deletes them automatically. Which concept is being applied?',
+    choices: [ 'Right to be forgotten', 'Data sovereignty','Data minimization', 'Data retention policy'],
+    answer: 3,
+    explanation: 'A retention policy sets how long data is kept and when it is destroyed. Keeping data longer than needed increases breach exposure and can itself become a compliance violation.',
+  },
+  {
+    id: 'x-5-15', domain: '5.0', topic: 'compliance-privacy', objective: '5.4',
+    question: 'Which is the most likely consequence for a payment processor found seriously non-compliant with industry security standards?',
+    choices: [
+      'Fines and potential loss of the ability to process transactions',
+      'A public apology',
+      'An extended compliance deadline',
+      'Mandatory retraining only'],
+    answer: 0,
+    explanation: 'The objectives list fines, sanctions, reputational damage, contractual impacts, and loss of license. For a payment processor, losing the ability to process is the one that ends the business rather than costing it money.',
+  },
+  {
+    id: 'x-5-16', domain: '5.0', topic: 'audits-pentest', objective: '5.5',
+    question: 'A penetration test is scoped so the tester receives network diagrams and valid credentials up front. What kind of test is this?',
+    choices: [ 'Partially known environment', 'Known environment', 'Passive reconnaissance','Unknown environment'],
+    answer: 1,
+    explanation: 'Full information up front is a known environment test, formerly called white box. It is efficient because no time goes into discovery, so the tester spends the engagement on depth rather than reconnaissance.',
+  },
+  {
+    id: 'x-5-17', domain: '5.0', topic: 'audits-pentest', objective: '5.5',
+    question: 'What must be agreed before a penetration test begins?',
+    choices: [
+      'Which vulnerabilities will be found',
+      'The final report format',
+      'Rules of engagement, including scope, timing, and prohibited actions',
+      'The tester hourly rate only'],
+    answer: 2,
+    explanation: 'Rules of engagement define what is in scope, when testing may run, what is off limits, and who to contact if something breaks. Without it in writing, authorized testing is hard to distinguish from an attack.',
+  },
+  {
+    id: 'x-5-18', domain: '5.0', topic: 'security-awareness', objective: '5.6',
+    question: 'Which metric best indicates that a security awareness program is working?',
+    choices: [
+      'The number of blocked emails',
+      'The size of the security budget',
+      'The number of training hours completed',
+      'A rising rate of employees reporting suspicious messages'],
+    answer: 3,
+    explanation: 'Reporting rate shows people both recognize threats and feel safe raising them. Hours completed measures attendance, not behaviour, and blocked emails measure the gateway rather than the humans.',
   },
 ];

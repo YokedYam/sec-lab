@@ -99,3 +99,47 @@ export function drawFresh<T extends { id: string }>(bank: readonly T[], count: n
   writeSeen(bankKey, [...seen, ...picked.map((q) => q.id)]);
   return picked;
 }
+
+// Draw a set that matches the real exam's domain weighting instead of taking a
+// flat random sample. The bank will never be perfectly weighted by hand, and
+// padding it just to fix the ratio would mean writing filler questions. This
+// fixes the ratio at draw time instead, so the bank can grow unevenly and a
+// session still feels like the real thing.
+//
+// Domains that cannot fill their quota give the shortfall back, and the
+// remaining slots are filled from whatever is left, so the session is always
+// the requested size when the bank is big enough.
+export function drawWeighted<T extends Answerable & { domain: string }>(
+  pool: readonly T[],
+  size: number,
+  weights: { id: string; weight: number }[],
+  bankKey: string
+): T[] {
+  const total = weights.reduce((n, w) => n + w.weight, 0) || 1;
+  const byDomain = new Map<string, T[]>();
+  for (const q of pool) {
+    const list = byDomain.get(q.domain) ?? [];
+    list.push(q);
+    byDomain.set(q.domain, list);
+  }
+
+  const picked: T[] = [];
+  const takenIds = new Set<string>();
+  for (const w of weights) {
+    const want = Math.round((w.weight / total) * size);
+    const got = drawFresh(byDomain.get(w.id) ?? [], want, `${bankKey}.${w.id}`);
+    for (const q of got) {
+      picked.push(q);
+      takenIds.add(q.id);
+    }
+  }
+
+  // Top up from anything not already chosen if rounding or a thin domain left
+  // the session short.
+  if (picked.length < size) {
+    const rest = shuffle(pool.filter((q) => !takenIds.has(q.id)));
+    picked.push(...rest.slice(0, size - picked.length));
+  }
+
+  return shuffle(picked).slice(0, size);
+}
