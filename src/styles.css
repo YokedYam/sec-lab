@@ -5973,3 +5973,58 @@ body {
     padding: 12px 14px;
   }
 }
+
+/* Pair selector chips on the Confusion Pairs setup screen.
+   Deliberately NOT called .chip: that class is a 12px colour swatch inherited
+   from the Net+ stylesheet, and reusing the name collapsed these to squares. */
+.pair-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text-3);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+
+.pair-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.pair-chip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.pair-chip-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  color: var(--dim);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pair-chip.active .pair-chip-count {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}

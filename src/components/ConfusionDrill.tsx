@@ -79,24 +79,24 @@ export function ConfusionDrill({ onResource }: { onResource: (topic: string) => 
 
         <div className="drill-setup">
           <h2>Pick a pair, or take the mixed pool</h2>
-          <div className="chip-row">
+          <div className="pair-chips">
             <button
-              className={setId === 'mixed' ? 'chip active' : 'chip'}
+              className={setId === 'mixed' ? 'pair-chip active' : 'pair-chip'}
               onClick={() => setSetId('mixed')}
             >
               Mixed
-              <span className="chip-count">
+              <span className="pair-chip-count">
                 {CONFUSION_SETS.reduce((n, s) => n + s.cues.length, 0)}
               </span>
             </button>
             {CONFUSION_SETS.map((s) => (
               <button
                 key={s.id}
-                className={setId === s.id ? 'chip active' : 'chip'}
+                className={setId === s.id ? 'pair-chip active' : 'pair-chip'}
                 onClick={() => setSetId(s.id)}
               >
                 {s.title}
-                <span className="chip-count">{domainShort(s.domain)}</span>
+                <span className="pair-chip-count">{domainShort(s.domain)}</span>
               </button>
             ))}
           </div>
